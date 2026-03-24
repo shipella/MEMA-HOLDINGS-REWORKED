@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  name      String
+  photoUrl  String?   @map("photo_url")
+  role      Role      @relation(fields: [roleId], references: [id])
+  roleId    Int       @map("role_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  opportunities  Opportunity[]
+  leads          Lead[]
+  credits        Credit[]
+  cases          Case[]           @relation("CaseOwner")
+  casesUploaded  Case[]           @relation("CaseUploadedBy")
+  targets        Target[]
+  orders         Order[]
+
+  @@map("users")
+}
+
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+
+  @@map("roles")
+}
+
+model Opportunity {
+  id           Int        @id @default(autoincrement())
+  name         String
+  phone        String
+  businessType String?    @map("business_type")
+  district     String?
+  region       String?
+  productType  ProductType @map("product_type")
+
+  farmerType      String? @map("farmer_type")
+  cropType        String? @map("crop_type")
+  estimatedVolume String? @map("estimated_volume")
+  farmLocation    String? @map("farm_location")
+
+  status      OpportunityStatus @default(NEW)
+  owner       User?             @relation(fields: [ownerId], references: [id])
+  ownerId     Int?              @map("owner_id")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  lead        Lead?
+
+  @@map("opportunities")
+}
+
+model Lead {
+  id                Int      @id @default(autoincrement())
+  name              String
+  phone             String
+  planType          String   @map("plan_type")
+  packageSelected   String?  @map("package_selected")
+  location          String?
+  gpsLocation       String?  @map("gps_location")
+  signedContract    String?  @map("signed_contract")
+  contractMimeType  String?  @map("contract_mime_type")
+  status            LeadStatus @default(NEW)
+  
+  opportunity      Opportunity? @relation(fields: [opportunityId], references: [id])
+  opportunityId     Int?        @unique @map("opportunity_id")
+  
+  owner             User?      @relation(fields: [ownerId], references: [id])
+  ownerId           Int?       @map("owner_id")
+   
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  credits     Credit[]
+  invoices    Invoice[]
+  vAccounts   VAccount[]
+
+  @@map("leads")
+}
+
+model Credit {
+  id          Int      @id @default(autoincrement())
+  amount      Float
+  paymentRef  String?  @map("payment_ref")
+  paymentMethod String? @map("payment_method")
+  description String?
+  
+  lead        Lead     @relation(fields: [leadId], references: [id])
+  leadId      Int      @map("lead_id")
+  
+  owner       User?    @relation(fields: [ownerId], references: [id])
+  ownerId     Int?     @map("owner_id")
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("credits")
+}
+
+model Invoice {
+  id              Int        @id @default(autoincrement())
+  invoiceNumber   String     @unique @map("invoice_number")
+  name            String
+  phone           String
+  gpsLocation     String?    @map("gps_location")
+  requestedPlan   String     @map("requested_plan")
+  surveyType      SurveyType @map("survey_type")
+  amount          Float
+  status          InvoiceStatus @default(PENDING)
+  pdfUrl          String?    @map("pdf_url")
+  
+  lead            Lead?      @relation(fields: [leadId], references: [id])
+  leadId          Int?       @unique @map("lead_id")
+  
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  @@map("invoices")
+}
+
+model Case {
+  id          Int      @id @default(autoincrement())
+  name        String
+  phone       String
+  reason      String
+  feedback    String?
+  status      CaseStatus @default(OPEN)
+  
+  owner       User?    @relation("CaseOwner", fields: [ownerId], references: [id])
+  ownerId     Int?     @map("owner_id")
+  
+  uploadedBy  User?    @relation("CaseUploadedBy", fields: [uploadedById], references: [id])
+  uploadedById Int?   @map("uploaded_by_id")
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("cases")
+}
+
+model VAccount {
+  id              Int      @id @default(autoincrement())
+  vodacomAccount  String   @unique @map("vodacom_account")
+  
+  lead            Lead     @relation(fields: [leadId], references: [id])
+  leadId          Int      @map("lead_id")
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("v_accounts")
+}
+
+model Target {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      Int      @map("user_id")
+  
+  month       Int
+  year        Int
+  target      Float
+  achieved    Float    @default(0)
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, month, year])
+  @@map("targets")
+}
+
+model KnowledgeBase {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  category    String
+  fileUrl     String?  @map("file_url")
+  fileMimeType String? @map("file_mime_type")
+  fileName    String?  @map("file_name")
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("knowledge_base")
+}
+
+model Package {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  speed       String?
+  data        String?
+  validity    String?
+  productType PackageType @default(FWA)
+  imageUrl    String?   @map("image_url")
+  featured    Boolean   @default(false)
+  active      Boolean   @default(true)
+  
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
+
+  @@map("packages")
+}
+
+model CartItem {
+  id          Int       @id @default(autoincrement())
+  sessionId   String    @map("session_id")
+  package     Package   @relation(fields: [packageId], references: [id])
+  packageId   Int       @map("package_id")
+  quantity    Int       @default(1)
+  
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@unique([sessionId, packageId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  orderNumber     String      @unique @map("order_number")
+  customerName    String      @map("customer_name")
+  customerEmail   String      @map("customer_email")
+  customerPhone   String      @map("customer_phone")
+  totalAmount     Float       @map("total_amount")
+  status          OrderStatus @default(PENDING)
+  notes           String?
+  
+  user            User?       @relation(fields: [userId], references: [id])
+  userId          Int?        @map("user_id")
+  
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  items           OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id          Int       @id @default(autoincrement())
+  order       Order     @relation(fields: [orderId], references: [id])
+  orderId     Int       @map("order_id")
+  package     Package   @relation(fields: [packageId], references: [id])
+  packageId   Int       @map("package_id")
+  quantity    Int       @default(1)
+  price       Float
+  
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@map("order_items")
+}
+
+model Settings {
+  id        Int       @id @default(autoincrement())
+  key       String    @unique
+  value     String?
+  
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+enum ProductType {
+  FWA
+  M2M
+  LIPA
+  MKULIMA
+}
+
+enum PackageType {
+  FWA
+  FIBER
+  DEDICATED
+  SME_BOMBA
+  MASTER_AIRTIME
+  BULK_SMS
+}
+
+enum OpportunityStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  WON
+  LOST
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum SurveyType {
+  FIBER
+  MICROWAVE
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}

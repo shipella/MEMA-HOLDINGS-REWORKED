@@ -2,16 +2,15 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { Menu, X, Phone, Mail } from "lucide-react"
+import Link from "next/link"
+import { Menu, X, Phone, Mail, LogIn } from "lucide-react"
 
 const navLinks = [
-  { label: "Home", href: "#home" },
+  { label: "Home", href: "/" },
   { label: "Products", href: "#products" },
   { label: "Packages", href: "#packages" },
   { label: "Services", href: "#services" },
   { label: "Agri-Business", href: "#agri" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
 ]
 
 export default function Navbar() {
@@ -49,7 +48,7 @@ export default function Navbar() {
             </span>
             <span className="hidden items-center gap-1 sm:flex">
               <Mail className="h-3 w-3" />
-              support@memaholdings.com
+              support@mema.co.tz
             </span>
           </div>
           <span className="hidden sm:block">Dar es Salaam, Tanzania</span>
@@ -66,7 +65,7 @@ export default function Navbar() {
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           {/* Logo */}
-          <a href="#home" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3">
             <Image
               src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/MEMA%20LOGO-GFtjxcuDxQVwf6L9kK3L4s0ot9Sp77.png"
               alt="MEMA Holdings Logo"
@@ -78,7 +77,7 @@ export default function Navbar() {
               <p className="text-sm font-bold tracking-wider text-foreground uppercase">MEMA</p>
               <p className="text-[10px] tracking-widest text-muted-foreground uppercase">Holdings Limited</p>
             </div>
-          </a>
+          </Link>
 
           {/* Desktop nav links - Card style */}
           <div className="hidden items-center lg:flex">
@@ -102,8 +101,15 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Vodacom partner badge */}
+          {/* CRM login + Vodacom badge */}
           <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/crm/login"
+              className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-medium uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90"
+            >
+              <LogIn className="h-4 w-4" />
+              StaffLogin
+            </Link>
             <Image
               src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vodacom-logo-QiUwqdFA9Ir1tG1GledDYMWvVQIRmI.png"
               alt="Vodacom Business Partner"
@@ -144,6 +150,14 @@ export default function Navbar() {
                   </a>
                 )
               })}
+              <Link
+                href="/crm/login"
+                onClick={() => setIsMobileOpen(false)}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-center text-sm font-medium uppercase tracking-wider text-primary-foreground transition-all hover:opacity-90"
+              >
+                <LogIn className="h-4 w-4" />
+                CRM Login
+              </Link>
               <div className="mt-4 flex items-center gap-2 pt-4 border-t border-border w-full justify-center">
                 <Image
                   src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vodacom-logo-QiUwqdFA9Ir1tG1GledDYMWvVQIRmI.png"
