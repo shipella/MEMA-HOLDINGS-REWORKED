@@ -1,0 +1,51 @@
+# MEMA Holdings — Apache routing (T1). DocumentRoot should be /public; this root file protects + forwards.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Canonical HTTPS (enable when mema.co.tz TLS is live; harmless locally)
+  # RewriteCond %{HTTPS} off
+  # RewriteCond %{HTTP_HOST} ^(www\.)?mema\.co\.tz$ [NC]
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Serve /public assets directly
+  RewriteCond %{REQUEST_URI} ^/(assets|images|uploads)/ [NC]
+  RewriteRule ^(.*)$ public/$1 [L]
+
+  # Everything else → front controller (pretty URLs)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>
+
+# Deny direct access to secrets / uploads execution
+<FilesMatch "(^\.env|composer\.(json|lock)|\.sql|\.bak)$">
+  Require all denied
+</FilesMatch>
+<DirectoryMatch "^(.*/)?(mema-crm/uploads|backup)/">
+  php_flag engine off
+  RemoveHandler .php .phtml
+  Require all denied
+</DirectoryMatch>
+
+# Gzip + cache (static) — T13 perf baseline.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml font/woff2 application/font-woff2
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpg "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType application/font-woff "access plus 1 year"
+  ExpiresByType application/font-woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType application/xml "access plus 1 hour"
+</IfModule>
+# Weak ETags only (no inode leaks behind proxies).
+<IfModule mod_headers.c>
+  FileETag MTime Size
+</IfModule>

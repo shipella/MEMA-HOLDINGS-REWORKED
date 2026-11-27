@@ -1,0 +1,154 @@
+{
+  "nav": {
+    "home": "Nyumbani",
+    "products": "Bidhaa",
+    "packages": "Vifurushi",
+    "fibre": "Fibre",
+    "services": "Huduma",
+    "agri": "Kilimo",
+    "about": "Kutuhusu",
+    "contact": "Mawasiliano",
+    "help": "Msaada",
+    "staffLogin": "StaffLogin",
+    "freeDelivery": "Usafirishaji bure Dar",
+    "officialPartner": "Mshirika Rasmi"
+  },
+  "announcement": {
+    "message": "WELCOME10 — Punguzo 10% oda ya kwanza · Lipa mdogo mdogo na M-Pesa"
+  },
+  "hero": {
+    "explore": "Chungua Bidhaa",
+    "getConnected": "Unganishwa",
+    "buyNow": "Nunua Sasa",
+    "featuredOffers": "Matangazo makuu"
+  },
+  "products": {
+    "eyebrow": "Ushirikiano",
+    "titlePrefix": "Ruta za FWA",
+    "titleAccent": "4G na 5G",
+    "subtitle": "Ruta za 4G na 5G na vifurushi bila kikomo. Chagua kifaa — usafirishaji bure Dar.",
+    "viewAll": "Tazama bidhaa zote",
+    "buyNow": "Nunua sasa",
+    "addToCart": "Weka kikapuni",
+    "added": "Imetumwa!",
+    "quickPreview": "Hakiki haraka",
+    "askUs": "uliza",
+    "lipaHint": "Lipa mdogo mdogo na M-Pesa inapatikana"
+  },
+  "packages": {
+    "eyebrow": "Vifurushi Bila Kikomo",
+    "titlePrefix": "Chagua",
+    "titleAccent": "Kifurushi",
+    "subtitle": "Vifurushi bila kikomo vya kabla — kifaa bure mkataba wa miezi 24.",
+    "compareAll": "Tazama vifurushi vyote"
+  },
+  "fibre": {
+    "eyebrow": "VodaFibre · VF30 – VF200",
+    "titlePrefix": "Fibre isiyopungua",
+    "titleAccent": "kasi",
+    "subtitle": "Ruta bure + usakinishaji kila kifurushi. Angalia kama fibre inapatikana kwako."
+  },
+  "services": {
+    "eyebrow": "Ushirikiano na Vodacom",
+    "titlePrefix": "Huduma za",
+    "titleAccent": "Biashara",
+    "subtitle": "Suluhisho za kidijitali kwa biashara Tanzania, kupitia Vodacom.",
+    "viewAll": "Tazama huduma zote",
+    "learnMore": "Jifunze zaidi"
+  },
+  "agri": {
+    "eyebrow": "MEMA Kilimo · M-Kulima",
+    "titlePrefix": "Mazao",
+    "titleAccent": "Bora Shambani",
+    "subtitle": "Kutoka shambani hadi mlangoni — yamepimwa, yamekaushwa na kuthibitishwa na M-Kulima.",
+    "since2014": "Tangu 2014",
+    "motto": "“Afya ni Utajiri”",
+    "explore": "Tazama kilimo chote"
+  },
+  "cart": {
+    "title": "Kikapu",
+    "checkout": "Lipia",
+    "trackOrder": "Fuatilia oda",
+    "empty": "Kikapu chako kiko wazi",
+    "subtotal": "Jumla ndogo"
+  },
+  "coverage": {
+    "title": "Angalia coverage ya VodaFibre",
+    "subtitle": "Andika kata / mtaa — jibu papo hapo, ruta bure kila kifurushi.",
+    "checkCoverage": "Angalia coverage",
+    "checking": "Inaangalia…",
+    "wardLabel": "Kata / eneo",
+    "wardPlaceholder": "mf. Kigamboni, Goba, Tegeta…",
+    "phoneLabel": "Simu (M-Pesa)",
+    "phonePlaceholder": "0754 000 000",
+    "available": "VodaFibre inapatikana kwako",
+    "unavailable": "Bado haijafika — omba kupigiwa bure",
+    "callback": "Omba kupigiwa bure"
+  },
+  "about": {
+    "eyebrow": "Kutuhusu",
+    "titlePrefix": "MEMA",
+    "titleAccent": "Holdings",
+    "titleSuffix": "Limited",
+    "subtitle": "Kampuni ya bidhaa nyingi Tanzania",
+    "body": "MEMA inafanya kazi sekta mbili: Mawasiliano (kwa ushirikiano na Vodacom Tanzania) na Kilimo (biashara ya mazao moja kwa moja).",
+    "stats": {
+      "speed": "Mbps 5G ya kasi",
+      "categories": "Aina za kilimo",
+      "years": "Miaka tangu 2014",
+      "support": "Msaada & Till kwa 24h"
+    },
+    "global": "Mtandao wa Vodacom nchi nzima",
+    "since2014": "Tangu 2014",
+    "premium": "Ubora wa premium umehakikishwa"
+  },
+  "contact": {
+    "eyebrow": "Wasiliana Nasi",
+    "titlePrefix": "Tutakupigia",
+    "titleAccent": "Simu",
+    "titleSuffix": "",
+    "subtitle": "Acha mawasiliano yako — tutakupigia hivi karibuni.",
+    "callback": "Omba kupigiwa",
+    "callMeBack": "Nipigie",
+    "fullName": "Jina Kamili",
+    "phone": "Namba ya Simu",
+    "message": "Ujumbe"
+  },
+  "footer": {
+    "tagline": "Kampuni ya bidhaa nyingi inayotoa bidhaa za Vodacom na mazao bora ya kilimo kutoka Tanzania kwenda duniani.",
+    "rights": "Haki zote zimehifadhiwa.",
+    "vodacomNote": "MEMA Holdings ni mshirika aliyeidhinishwa wa Vodacom Business. Vodacom, M-Pesa na alama zinazohusiana ni chapa za Vodacom Group.",
+    "weAccept": "Tunakubali",
+    "fastDelivery": "Usafirishaji wa haraka",
+    "fastDeliverySub": "Bure Dar es Salaam",
+    "secure": "Malipo salama",
+    "secureSub": "M-Pesa, kadi & COD",
+    "returns": "Kurudisha rahisi",
+    "returnsSub": "Dhamana ya siku 7"
+  },
+  "promo": {
+    "welcome10": "WELCOME10",
+    "welcome10Desc": "Punguzo 10% oda yako ya kwanza (ruta & vifurushi SME)"
+  },
+  "trust": {
+    "items": [
+      "Mshirika Rasmi wa Vodacom",
+      "5G 350 Mbps",
+      "Usafirishaji bure Dar",
+      "Till ya M-Pesa kwa 24h",
+      "Ruta ya fibre bure",
+      "Mashamba ya EAGC",
+      "Msaada saa 24"
+    ],
+    "fastDelivery": "Usafirishaji wa haraka",
+    "secure": "Malipo salama",
+    "returns": "Kurudisha siku 7",
+    "partner": "Mshirika wa Vodacom"
+  },
+  "common": {
+    "learnMore": "Jifunze zaidi",
+    "viewAll": "Tazama zote",
+    "close": "Funga",
+    "perMonth": "/mwezi"
+  }
+}

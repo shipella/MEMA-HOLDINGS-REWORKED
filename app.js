@@ -1,38 +1,11 @@
-const { createServer } = require('http');
-const next = require('next');
-
-const port = process.env.PORT || 3000;
-const dev = process.env.NODE_ENV !== 'production';
-
-const app = next({
-  dev,
-  hostname: '0.0.0.0',
-  port,
-});
-
-const handle = app.getRequestHandler();
-
-app
-  .prepare()
-  .then(() => {
-    createServer((req, res) => {
-      handle(req, res);
-    }).listen(port, (err) => {
-      if (err) throw err;
-      console.log(`> Ready on http://localhost:${port}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Error starting Next.js server:', err);
-    process.exit(1);
-  });
-
+// Custom Next.js production server — run with `node app.js` (default `npm start` uses `next start`).
+// Single createServer instance (deduped T12: previously declared twice -> SyntaxError on redeclaration).
 const { createServer } = require('http')
 const { parse } = require('url')
 const next = require('next')
 
 const dev = process.env.NODE_ENV !== 'production'
-const hostname = 'localhost'
+const hostname = '0.0.0.0'
 const port = process.env.PORT || 3000
 
 const app = next({ dev, hostname, port })

@@ -1,0 +1,154 @@
+{
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "packages": "Packages",
+    "fibre": "Fibre",
+    "services": "Services",
+    "agri": "Agri-Business",
+    "about": "About",
+    "contact": "Contact",
+    "help": "Help",
+    "staffLogin": "StaffLogin",
+    "freeDelivery": "Free delivery in Dar",
+    "officialPartner": "Official Partner"
+  },
+  "announcement": {
+    "message": "WELCOME10 — 10% off your first order · Lipa mdogo mdogo with M-Pesa"
+  },
+  "hero": {
+    "explore": "Explore Products",
+    "getConnected": "Get Connected",
+    "buyNow": "Buy Now",
+    "featuredOffers": "Featured offers"
+  },
+  "products": {
+    "eyebrow": "Partnership",
+    "titlePrefix": "FWA",
+    "titleAccent": "Routers",
+    "subtitle": "Fixed Wireless Access routers with unlimited plans. Pick your device — free delivery in Dar.",
+    "viewAll": "View all products",
+    "buyNow": "Buy now",
+    "addToCart": "Add to cart",
+    "added": "Added!",
+    "quickPreview": "Quick preview",
+    "askUs": "ask us",
+    "lipaHint": "Lipa mdogo mdogo with M-Pesa available"
+  },
+  "packages": {
+    "eyebrow": "Unlimited Plans",
+    "titlePrefix": "Choose Your",
+    "titleAccent": "Package",
+    "subtitle": "Pre-paid unlimited plans with free device on 24-month contract. Super speed at affordable prices.",
+    "compareAll": "Compare all packages"
+  },
+  "fibre": {
+    "eyebrow": "VodaFibre · VF30 – VF200",
+    "titlePrefix": "Fibre that never",
+    "titleAccent": "slows down",
+    "subtitle": "Free router + installation on every tier. Check whether fibre is live in your area."
+  },
+  "services": {
+    "eyebrow": "Vodacom Partnership",
+    "titlePrefix": "Business",
+    "titleAccent": "Solutions",
+    "subtitle": "Comprehensive digital solutions for businesses in Tanzania, powered by Vodacom.",
+    "viewAll": "View all services",
+    "learnMore": "Learn More"
+  },
+  "agri": {
+    "eyebrow": "MEMA Agri-Business · M-Kulima",
+    "titlePrefix": "Premium",
+    "titleAccent": "Harvest",
+    "subtitle": "From farm gate to your gate — graded, weighed and M-Kulima verified from EAGC partner farms.",
+    "since2014": "Since 2014",
+    "motto": "“Healthy is Our Wealthy”",
+    "explore": "Explore agri-business"
+  },
+  "cart": {
+    "title": "Cart",
+    "checkout": "Checkout",
+    "trackOrder": "Track order",
+    "empty": "Your cart is empty",
+    "subtotal": "Subtotal"
+  },
+  "coverage": {
+    "title": "Check VodaFibre coverage",
+    "subtitle": "Type your ward / street — instant answer, free router on every tier.",
+    "checkCoverage": "Check coverage",
+    "checking": "Checking…",
+    "wardLabel": "Ward / area",
+    "wardPlaceholder": "e.g. Kigamboni, Goba, Tegeta…",
+    "phoneLabel": "Phone (M-Pesa)",
+    "phonePlaceholder": "0754 000 000",
+    "available": "VodaFibre is available in your area",
+    "unavailable": "Not yet covered — request a free callback",
+    "callback": "Request free callback"
+  },
+  "about": {
+    "eyebrow": "About Us",
+    "titlePrefix": "MEMA",
+    "titleAccent": "Holdings",
+    "titleSuffix": "Limited",
+    "subtitle": "A Multi-Product Company Based in Tanzania",
+    "body": "MEMA Holdings Limited operates across two major sectors: Telecommunications (through our strategic partnership with Vodacom Tanzania) and Agri-Business (direct commodity trading).",
+    "stats": {
+      "speed": "Mbps max 5G",
+      "categories": "Agri categories",
+      "years": "Years since 2014",
+      "support": "Support & Till in 24h"
+    },
+    "global": "Nationwide Vodacom network",
+    "since2014": "Since 2014",
+    "premium": "Premium quality guaranteed"
+  },
+  "contact": {
+    "eyebrow": "Get in Touch",
+    "titlePrefix": "Let Us",
+    "titleAccent": "Call You",
+    "titleSuffix": "Back",
+    "subtitle": "Leave your details and we will get in touch as soon as possible.",
+    "callback": "Request a Callback",
+    "callMeBack": "Call Me Back",
+    "fullName": "Full Name",
+    "phone": "Phone Number",
+    "message": "Message"
+  },
+  "footer": {
+    "tagline": "A multi-product company offering Vodacom partnership products and premium agricultural commodities from Tanzania to the world.",
+    "rights": "All rights reserved.",
+    "vodacomNote": "MEMA Holdings is an authorised Vodacom Business partner. Vodacom, M-Pesa and related marks are trademarks of Vodacom Group.",
+    "weAccept": "We accept",
+    "fastDelivery": "Fast delivery",
+    "fastDeliverySub": "Free in Dar es Salaam",
+    "secure": "Secure payments",
+    "secureSub": "M-Pesa, card & COD",
+    "returns": "Easy returns",
+    "returnsSub": "7-day device warranty check"
+  },
+  "promo": {
+    "welcome10": "WELCOME10",
+    "welcome10Desc": "10% off your first order (routers & SME bundles)"
+  },
+  "trust": {
+    "items": [
+      "Official Vodacom Partner",
+      "350 Mbps 5G",
+      "Free delivery in Dar",
+      "M-Pesa Till in 24h",
+      "Free fibre router",
+      "EAGC partner farms",
+      "24/7 support"
+    ],
+    "fastDelivery": "Fast delivery",
+    "secure": "Secure payments",
+    "returns": "7-day returns",
+    "partner": "Vodacom partner"
+  },
+  "common": {
+    "learnMore": "Learn More",
+    "viewAll": "View all",
+    "close": "Close",
+    "perMonth": "/mo"
+  }
+}

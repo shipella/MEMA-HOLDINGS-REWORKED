@@ -1,0 +1,273 @@
+/* ─────────────────────────────────────────────────────────────
+ * MEMA Holdings — Animations (T12)
+ * Depends on: tokens.css, components.css. Loaded after both.
+ * FAST · SMOOTH · PREMIUM · SUBTLE. No cheesy bounce/pulse/gradient.
+ * All motion respects prefers-reduced-motion. Vanilla CSS only.
+ * ─────────────────────────────────────────────────────────── */
+
+/* ── Hero entrance: fade-up + subtle scale ─────────────────── */
+@keyframes mema-hero-fade-up {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mema-hero-scale-in {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes mema-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+
+.hero__copy > *,
+.mema-hero-fade {
+  animation: mema-hero-fade-up 620ms var(--ease-out) both;
+  will-change: opacity, transform;
+}
+.mema-hero-fade.d1 { animation-delay: 70ms; }
+.mema-hero-fade.d2 { animation-delay: 140ms; }
+.mema-hero-fade.d3 { animation-delay: 210ms; }
+.hero__copy .hero__stats { animation-delay: 280ms; }
+
+.hero__bg img.is-current {
+  animation: mema-hero-scale-in 700ms var(--ease-out) both,
+    mema-kenburns 7s var(--ease-out) 700ms forwards;
+}
+
+/* ── Scroll / section reveal ─────────────────────────────────
+ * Usage: <div data-reveal> or <div class="reveal">.
+ * Optional: data-reveal-delay="1|2|3" for stagger.
+ * JS (ui.js initReveal) adds .is-visible via IntersectionObserver. */
+[data-reveal],
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 560ms var(--ease-out),
+    transform 560ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal='left'],
+.reveal--left { transform: translateX(-18px); }
+[data-reveal='right'],
+.reveal--right { transform: translateX(18px); }
+[data-reveal='scale'],
+.reveal--scale { transform: scale(0.985); }
+[data-reveal].is-visible,
+.reveal.is-visible,
+.reveal.active {
+  opacity: 1;
+  transform: none;
+}
+[data-reveal-delay='1'] { --reveal-delay: 70ms; }
+[data-reveal-delay='2'] { --reveal-delay: 140ms; }
+[data-reveal-delay='3'] { --reveal-delay: 210ms; }
+[data-reveal-delay='4'] { --reveal-delay: 280ms; }
+
+/* Section-level: eyebrow + heading rise together, once */
+.section [data-reveal-group] > * {
+  transition:
+    opacity 560ms var(--ease-out),
+    transform 560ms var(--ease-out);
+}
+
+/* ── Card hover: zoom + elevation + red accent + arrow ───────
+ * Complements components.css .card / .product-card (no override
+ * of layout, only refines motion to one premium curve). */
+.card,
+.product-card,
+.service-card {
+  will-change: transform, box-shadow;
+}
+.product-card__media img,
+.core-card__media img {
+  will-change: transform;
+}
+.product-card:hover .product-card__media img {
+  transform: scale(1.05);
+}
+.product-card:hover {
+  border-color: rgba(230, 0, 0, 0.32);
+}
+.product-card:hover .arrow,
+.card:hover .arrow {
+  background: var(--primary-red);
+  box-shadow: var(--shadow-red-glow);
+  transform: translateX(3px);
+}
+.product-card .arrow,
+.card .arrow {
+  transition:
+    transform var(--dur-fast) var(--ease-snappy),
+    background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.service-card {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ── Button micro-interactions ───────────────────────────────
+ * Base lift already in components.css; here: press physics,
+ * focus ring, arrow nudge, loading state. Subtle only. */
+.btn {
+  will-change: transform, box-shadow;
+}
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn .lucide { transition: transform var(--dur-fast) var(--ease-snappy); }
+.btn:hover .lucide { transform: translateX(2px); }
+.btn--ghost:hover .lucide,
+.btn--outline:hover .lucide { transform: translateX(2px); }
+.btn:focus-visible {
+  outline: 2px solid var(--primary-red);
+  outline-offset: 3px;
+}
+.btn.is-loading {
+  pointer-events: none;
+  opacity: 0.75;
+}
+.btn.is-loading::after {
+  content: '';
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: mema-spin 700ms linear infinite;
+}
+@keyframes mema-spin { to { transform: rotate(360deg); } }
+
+/* ── Counters ──────────────────────────────────────────────── */
+[data-count-to] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+.hero__stats strong[data-count-to],
+.stat strong[data-count-to] {
+  display: inline-block;
+  min-width: 2ch;
+}
+
+/* ── Navbar transition ─────────────────────────────────────── */
+.navbar {
+  will-change: background, box-shadow;
+}
+.navbar.is-scrolled {
+  transition:
+    background var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.navbar.is-scrolled .navwrap { height: 64px; transition: height var(--dur-base) var(--ease-out); }
+.navwrap { transition: height var(--dur-base) var(--ease-out); }
+.nav a::after {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+/* ── Parallax (JS-assisted, rAF-throttled) ───────────────────
+ * Usage: <div data-parallax="0.12"> — ui.js translates Y by
+ * scroll * rate. Keep rates ≤ 0.15 for subtlety. */
+[data-parallax] {
+  will-change: transform;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+}
+.hero__bg { will-change: transform; }
+
+/* ── Loading states: skeleton + page shimmer ───────────────── */
+@keyframes mema-shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+.skeleton,
+.is-loading-block {
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 800px 100%;
+  animation: mema-shimmer 1400ms linear infinite;
+  min-height: 1em;
+  color: transparent !important;
+  pointer-events: none;
+}
+.spinner {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary-red);
+  animation: mema-spin 700ms linear infinite;
+}
+
+/* ── Mobile menu / modal / toast motion ────────────────────── */
+.mobile-menu {
+  transform-origin: top center;
+}
+.mobile-menu.is-open {
+  animation: mema-menu-in 220ms var(--ease-out) both;
+}
+@keyframes mema-menu-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.modal-backdrop {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.modal-backdrop.is-open {
+  animation: mema-fade-in 220ms var(--ease-out) both;
+}
+.modal-backdrop.is-open .modal {
+  animation: mema-modal-in 260ms var(--ease-out) both;
+}
+@keyframes mema-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mema-modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.toast-stack .toast {
+  animation: mema-toast-in 260ms var(--ease-out) both;
+}
+.toast-stack .toast.is-leaving {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+@keyframes mema-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Search overlay (progressive enhancement over base.php inline) */
+.search-overlay {
+  animation: mema-fade-in 200ms var(--ease-out) both;
+}
+.search-overlay__box {
+  animation: mema-modal-in 240ms var(--ease-out) both;
+}
+
+/* Smooth anchor offset under sticky header */
+section[id],
+div[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
+
+/* ── Reduced motion: hard stop, content always visible ─────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal],
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mema-hero-fade,
+  .hero__copy > * { animation: none !important; }
+  .hero__bg img.is-current { animation: none !important; opacity: 1; }
+  .skeleton,
+  .is-loading-block { animation: none !important; }
+}

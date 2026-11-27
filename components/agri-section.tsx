@@ -88,8 +88,8 @@ export default function AgriSection() {
               MEMA excels in the post-harvest end of the Agri Value chain with a focus in aggregating, handling (cleaning, drying, sorting, grading, polishing), and trading of a wide variety of food crops. We operate in all major crop producing regions in Tanzania with extended outreach in Malawi, Zambia and Mozambique.
             </p>
 
-            {/* Stats grid */}
-            <div className="grid grid-cols-2 gap-4">
+            {/* Stats grid — stacks 1fr below 560px, 2 cols above */}
+            <div className="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2">
               {stats.map((stat) => (
                 <div key={stat.label} className="glass-card rounded-xl p-4 flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20">
@@ -128,7 +128,7 @@ export default function AgriSection() {
           <h3 className={`text-2xl font-bold text-foreground mb-8 transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
             Our Product Categories
           </h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product, i) => (
               <div
                 key={product.category}

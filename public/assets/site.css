@@ -1,0 +1,13 @@
+/* MEMA Holdings T1 scaffold — minimal, accessible. T2: full KUMO theme. */
+:root{--red:#E60000;--ink:#141414;--bg:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;color:var(--ink)}
+.skip-link{position:absolute;left:-999px}.skip-link:focus{left:8px;top:8px;background:#000;color:#fff;padding:8px}
+.mema-topbar{display:flex;gap:16px;background:#111;color:#fff;font-size:13px;padding:6px 16px}.mema-topbar a{color:#fff}
+.mema-navwrap{display:flex;align-items:center;gap:20px;padding:12px 16px;border-bottom:1px solid #eee}
+.mema-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.mema-nav{display:flex;gap:14px;flex-wrap:wrap}.mema-nav a{text-decoration:none;color:inherit}.mema-nav .active{color:var(--red);font-weight:700}
+.mema-actions{margin-left:auto;display:flex;gap:12px;align-items:center}
+.mema-cta{background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none}
+main{max-width:1080px;margin:0 auto;padding:24px 16px}
+.mema-footer{border-top:1px solid #eee;margin-top:40px;padding:24px 16px}.mema-footgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

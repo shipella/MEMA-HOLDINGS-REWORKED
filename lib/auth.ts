@@ -3,7 +3,6 @@ import bcrypt from "bcryptjs"
 
 const SALT_ROUNDS = 10
 const COOKIE_NAME = "crm_session"
-const DEFAULT_SECRET = "mema-crm-secret-change-in-production"
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, SALT_ROUNDS)
@@ -14,7 +13,8 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 }
 
 function getSecret(): Uint8Array {
-  const secret = process.env.AUTH_SECRET ?? DEFAULT_SECRET
+  const secret = process.env.AUTH_SECRET
+  if (!secret) throw new Error("AUTH_SECRET missing — set it in the environment")
   return new TextEncoder().encode(secret)
 }
 
@@ -23,7 +23,7 @@ export type SessionPayload = { userId: number; email: string }
 export async function createToken(payload: SessionPayload): Promise<string> {
   const token = await new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
-    .setExpirationTime("7d")
+    .setExpirationTime("12h")
     .sign(getSecret())
   return token
 }

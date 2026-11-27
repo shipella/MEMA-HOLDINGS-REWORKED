@@ -1,9 +1,55 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback, useMemo } from 'react';
-import { gsap } from 'gsap';
 
-const throttle = (func: (...args: unknown[]) => void, limit: number) => {
+/** Minimal gsap-compatible tween shim — no external dep, never breaks build. */
+const tweenStore = new WeakMap<object, number>();
+function killTweensOf(target: object): void {
+  const raf = tweenStore.get(target);
+  if (raf !== undefined) {
+    cancelAnimationFrame(raf);
+    tweenStore.delete(target);
+  }
+}
+interface TweenVars {
+  xOffset: number;
+  yOffset: number;
+  duration?: number;
+  ease?: string;
+  onComplete?: () => void;
+}
+function animateDot(
+  dot: { xOffset: number; yOffset: number },
+  vars: TweenVars,
+): void {
+  killTweensOf(dot);
+  const fromX = dot.xOffset;
+  const fromY = dot.yOffset;
+  const durMs = Math.max(120, (vars.duration ?? 0.4) * 1000);
+  const start = performance.now();
+  const elastic = (vars.ease ?? '').includes('elastic');
+  const step = (now: number) => {
+    const p = Math.min((now - start) / durMs, 1);
+    // easeOutCubic; elastic gets an overshoot wobble on the tail.
+    const eased = 1 - Math.pow(1 - p, 3);
+    const wobble = elastic && p > 0.55 ? Math.sin((p - 0.55) * 12) * 0.12 * (1 - p) : 0;
+    const k = eased + wobble;
+    dot.xOffset = fromX + (vars.xOffset - fromX) * k;
+    dot.yOffset = fromY + (vars.yOffset - fromY) * k;
+    if (p < 1) {
+      tweenStore.set(dot, requestAnimationFrame(step));
+    } else {
+      tweenStore.delete(dot);
+      dot.xOffset = vars.xOffset;
+      dot.yOffset = vars.yOffset;
+      vars.onComplete?.();
+    }
+  };
+  tweenStore.set(dot, requestAnimationFrame(step));
+}
+const gsap = { killTweensOf, to: animateDot };
+
+const throttle = (func: (...args: any[]) => void, limit: number) => {
   let lastCall = 0;
   return function (this: unknown, ...args: unknown[]) {
     const now = performance.now();
@@ -178,7 +224,7 @@ const DotGrid: React.FC<DotGridProps> = ({
   useEffect(() => {
     buildGrid();
     let ro: ResizeObserver | null = null;
-    if (typeof window !== 'undefined' && 'ResizeObserver' in window) {
+    if (typeof window !== 'undefined' && typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(buildGrid);
       if (wrapperRef.current) ro.observe(wrapperRef.current);
     } else {

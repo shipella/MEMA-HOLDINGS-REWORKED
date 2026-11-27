@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import DotGrid from "@/components/dot-grid"
+
+const VODACOM_RED = "#E40000"
 
 export default function CrmLoginPage() {
   const router = useRouter()
@@ -33,91 +34,173 @@ export default function CrmLoginPage() {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error ?? "Login failed")
+        // Generic error — server returns generic message (rate-limited 5/min, CSRF session guarded).
+        setError(data.error ?? "Invalid email or password")
         return
       }
       router.push("/crm")
       router.refresh()
     } catch {
-      setError("Network error")
+      setError("Something went wrong. Please try again.")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4">
-      <div className="absolute inset-0 min-h-screen w-full">
-        <DotGrid
-          dotSize={5}
-          gap={15}
-          baseColor="#271E37"
-          activeColor="#4bfb6e"
-          proximity={120}
-          speedTrigger={100}
-          shockRadius={250}
-          shockStrength={5}
-          maxSpeed={5000}
-          resistance={750}
-          returnDuration={1.5}
-          className="!p-0 absolute inset-0"
-          style={{ position: 'absolute', inset: 0 }}
-        />
-      </div>
-      <div className="relative z-10 w-full max-w-md rounded-xl border border-border bg-card/95 p-8 shadow-xl backdrop-blur-sm">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-semibold text-foreground">MEMA CRM</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in to continue</p>
-        </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </div>
-          )}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-foreground">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-              placeholder="admin@mema.co.tz"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-foreground">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-              placeholder="Default: Mema@2025"
-              required
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+    <div
+      className="relative flex min-h-screen items-center justify-center px-4 py-10"
+      style={{
+        backgroundColor: "#F5F5F5",
+        backgroundImage:
+          "radial-gradient(600px 320px at 15% 10%, rgba(228,0,0,0.12), transparent 70%), radial-gradient(700px 380px at 85% 90%, rgba(228,0,0,0.10), transparent 70%), radial-gradient(500px 300px at 85% 10%, rgba(228,0,0,0.06), transparent 70%)",
+      }}
+    >
+      {/* top red accent line */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1"
+        style={{ backgroundColor: VODACOM_RED }}
+      />
+      <div className="relative z-10 w-full" style={{ maxWidth: 400 }}>
+        <div
+          className="overflow-hidden bg-white"
+          style={{
+            borderRadius: 18,
+            boxShadow: "0 18px 48px rgba(0,0,0,0.12)",
+            border: "1px solid #EDEDED",
+          }}
+        >
+          {/* red header */}
+          <div
+            className="px-6 pb-5 pt-6 text-center"
+            style={{ backgroundColor: VODACOM_RED }}
           >
-            {loading ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link href="/" className="underline hover:text-foreground">
-            Back to website
-          </Link>
-        </p>
+            <div className="mx-auto flex justify-center">
+              <span
+                className="inline-flex items-center bg-white px-4 py-2"
+                style={{ borderRadius: 999 }}
+              >
+                <img
+                  src="/assets/img/mema-logo.png"
+                  alt="MEMA logo"
+                  className="h-9 w-auto"
+                />
+              </span>
+            </div>
+            <div className="mt-3 flex justify-center">
+              <span
+                className="inline-flex items-center px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-white"
+                style={{
+                  border: "1px solid rgba(255,255,255,0.6)",
+                  borderRadius: 999,
+                }}
+              >
+                Vodacom Partner
+              </span>
+            </div>
+            <h1 className="mt-3 text-xl font-semibold text-white">MEMA CRM</h1>
+            <p className="mt-1 text-sm text-white/85">Sign in to continue</p>
+          </div>
+
+          {/* form body */}
+          <div className="px-6 py-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div
+                  role="alert"
+                  className="px-3 py-2 text-sm"
+                  style={{
+                    backgroundColor: "#FDECEC",
+                    color: "#B42318",
+                    border: "1px solid #F5C6C2",
+                    borderRadius: 10,
+                  }}
+                >
+                  {error}
+                </div>
+              )}
+              <div>
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-neutral-800"
+                >
+                  Email
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#E40000] focus:ring-2 focus:ring-[#E40000]/20"
+                  style={{ borderRadius: 10, height: 44 }}
+                  placeholder="admin@mema.co.tz"
+                  autoComplete="username"
+                  required
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium text-neutral-800"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-medium hover:underline"
+                    style={{ color: VODACOM_RED }}
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#E40000] focus:ring-2 focus:ring-[#E40000]/20"
+                  style={{ borderRadius: 10, height: 44 }}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full text-sm font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
+                style={{
+                  backgroundColor: VODACOM_RED,
+                  height: 48,
+                  borderRadius: 999,
+                }}
+              >
+                {loading ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
+            <p className="mt-4 text-center text-sm text-neutral-600">
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/register"
+                className="font-medium hover:underline"
+                style={{ color: VODACOM_RED }}
+              >
+                Register
+              </Link>
+            </p>
+            <p className="mt-3 text-center text-sm text-neutral-500">
+              <Link href="/" className="underline hover:text-neutral-800">
+                Back to website
+              </Link>
+            </p>
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-neutral-400">
+              MEMA is an independent Vodacom Partner. Not Vodacom Group.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   )
 }
-

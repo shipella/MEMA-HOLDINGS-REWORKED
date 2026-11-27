@@ -1,173 +1,47 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import Image from "next/image"
+import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, ShoppingCart, X, Plus, Minus, Trash2, Check, Send, Wifi, Zap, MessageSquare, Sparkles } from "lucide-react"
+import { ArrowLeft, ShoppingCart, X, Plus, Minus, Trash2, Check, Send, Wifi, Zap } from "lucide-react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import { toast } from "sonner"
+import { useCart } from "@/hooks/use-cart"
+import { PACKAGES, formatTZS, type IPackage } from "@/lib/data/products"
+import { validateMpesaPhone } from "@/lib/store/cart"
 
-interface Package {
-  id: number
+interface CartItem {
+  id: number | string
   name: string
   description: string
   price: number
-  speed?: string
-  data?: string
-  validity?: string
   productType: string
-  featured?: boolean
-}
-
-interface CartItem extends Package {
   quantity: number
 }
 
-const packages: Package[] = [
-  {
-    id: 1,
-    name: "FTTX Fiber 10Mbps",
-    description: "Unlimited high-speed fiber internet for home and small business",
-    price: 99000,
-    speed: "10 Mbps",
-    data: "Unlimited",
-    validity: "30 Days",
-    productType: "FIBER",
-    featured: true,
-  },
-  {
-    id: 2,
-    name: "FTTX Fiber 20Mbps",
-    description: "Premium fiber internet with faster speeds for streaming and work",
-    price: 149000,
-    speed: "20 Mbps",
-    data: "Unlimited",
-    validity: "30 Days",
-    productType: "FIBER",
-    featured: true,
-  },
-  {
-    id: 3,
-    name: "FTTX Fiber 50Mbps",
-    description: "Ultra-fast fiber for heavy usage and multiple devices",
-    price: 249000,
-    speed: "50 Mbps",
-    data: "Unlimited",
-    validity: "30 Days",
-    productType: "FIBER",
-  },
-  {
-    id: 4,
-    name: "Dedicated 100Mbps",
-    description: "Business-grade dedicated bandwidth with SLA",
-    price: 499000,
-    speed: "100 Mbps",
-    data: "Dedicated",
-    validity: "30 Days",
-    productType: "DEDICATED",
-  },
-  {
-    id: 5,
-    name: "SME Bomba Basic",
-    description: "Combo bundle for small businesses - Voice + Data + SMS",
-    price: 55000,
-    speed: "5 Mbps",
-    data: "20GB",
-    validity: "30 Days",
-    productType: "SME_BOMBA",
-  },
-  {
-    id: 6,
-    name: "SME Bomba Plus",
-    description: "Enhanced combo bundle with more data and voice minutes",
-    price: 95000,
-    speed: "10 Mbps",
-    data: "50GB",
-    validity: "30 Days",
-    productType: "SME_BOMBA",
-    featured: true,
-  },
-  {
-    id: 7,
-    name: "Master Airtime 100",
-    description: "Bulk airtime for distribution or corporate use",
-    price: 100000,
-    data: "100,000 TSh airtime",
-    validity: "90 Days",
-    productType: "MASTER_AIRTIME",
-  },
-  {
-    id: 8,
-    name: "Master Airtime 500",
-    description: "Large volume airtime for networks and resellers",
-    price: 500000,
-    data: "500,000 TSh airtime",
-    validity: "180 Days",
-    productType: "MASTER_AIRTIME",
-    featured: true,
-  },
-  {
-    id: 9,
-    name: "Bulk SMS 1,000",
-    description: "Send promotional and transactional SMS to your customers",
-    price: 25000,
-    data: "1,000 SMS",
-    validity: "90 Days",
-    productType: "BULK_SMS",
-  },
-  {
-    id: 10,
-    name: "Bulk SMS 5,000",
-    description: "High-volume SMS package for marketing campaigns",
-    price: 100000,
-    data: "5,000 SMS",
-    validity: "180 Days",
-    productType: "BULK_SMS",
-  },
-  {
-    id: 11,
-    name: "FWA 4G Home",
-    description: "Fixed Wireless Access for home with router included",
-    price: 125000,
-    speed: "Up to 150 Mbps",
-    data: "Unlimited",
-    validity: "30 Days",
-    productType: "FWA",
-  },
-  {
-    id: 12,
-    name: "FWA 5G Premium",
-    description: "Next-gen 5G internet with ultra-fast speeds",
-    price: 350000,
-    speed: "Up to 500 Mbps",
-    data: "Unlimited",
-    validity: "30 Days",
-    productType: "FWA",
-    featured: true,
-  },
-]
-
 const productIcons: Record<string, React.ElementType> = {
-  FIBER: Wifi,
-  DEDICATED: Zap,
-  SME_BOMBA: Sparkles,
-  MASTER_AIRTIME: Zap,
-  BULK_SMS: MessageSquare,
-  FWA: Wifi,
+  "4G": Wifi,
+  "5G": Zap,
 }
 
 const productColors: Record<string, string> = {
-  FIBER: "from-blue-500 to-blue-600",
-  DEDICATED: "from-purple-500 to-purple-600",
-  SME_BOMBA: "from-green-500 to-green-600",
-  MASTER_AIRTIME: "from-orange-500 to-orange-600",
-  BULK_SMS: "from-pink-500 to-pink-600",
-  FWA: "from-red-500 to-red-600",
+  "4G": "from-[#E60000] to-[#B91C1C]",
+  "5G": "from-[#111111] to-[#1a1d21]",
 }
 
 export default function PackagesPage() {
-  const [cart, setCart] = useState<CartItem[]>([])
+  // Unified cart — single source of truth is mema_cart_v2 via useCart.
+  // Legacy `mema_cart` / `cart` keys auto-migrate inside the store on hydrate,
+  // so old saved carts appear here without manual localStorage reads.
+  const {
+    items: storeItems,
+    totalTZS: storeTotal,
+    count: storeCount,
+    add,
+    remove,
+    setQty,
+    clear: clearStoreCart,
+  } = useCart()
   const [showCart, setShowCart] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)
   const [filter, setFilter] = useState<string>("ALL")
@@ -179,98 +53,122 @@ export default function PackagesPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  useEffect(() => {
-    const savedCart = localStorage.getItem("mema_cart")
-    if (savedCart) {
-      setCart(JSON.parse(savedCart))
+  // Display adapter: canonical CartLine → legacy drawer shape.
+  // Keeps the drawer JSX below working for both numeric package ids
+  // ("1") and catalogue slug ids ("fwa-gl738").
+  const cart: CartItem[] = storeItems.map((line) => {
+    const numericId = Number(line.product.id)
+    return {
+      id: Number.isFinite(numericId) && line.product.id.trim() !== "" && String(numericId) === line.product.id ? numericId : line.product.id,
+      name: line.product.name.en,
+      description: line.product.name.en,
+      price: line.product.priceTZS,
+      productType: line.product.category.toUpperCase(),
+      quantity: line.qty,
     }
-  }, [])
+  })
 
-  useEffect(() => {
-    localStorage.setItem("mema_cart", JSON.stringify(cart))
-  }, [cart])
-
-  const addToCart = (pkg: Package) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === pkg.id)
-      if (existing) {
-        return prev.map((item) =>
-          item.id === pkg.id ? { ...item, quantity: item.quantity + 1 } : item
-        )
-      }
-      return [...prev, { ...pkg, quantity: 1 }]
-    })
-    toast.success(`${pkg.name} added to cart!`, {
-      description: "Review your cart and proceed to checkout",
-      action: {
-        label: "View Cart",
-        onClick: () => setShowCart(true),
-      },
-    })
+  const addToCart = (pkg: IPackage) => {
+    // One add path for the whole site — goes through the canonical store.
+    try {
+      add(
+        {
+          id: pkg.id,
+          slug: pkg.slug,
+          name: pkg.name.en,
+          priceTZS: pkg.priceTZS,
+        },
+        1,
+      )
+      toast.success(`${pkg.name.en} added to cart!`, {
+        description: "Review your cart and proceed to checkout",
+        action: {
+          label: "View Cart",
+          onClick: () => setShowCart(true),
+        },
+      })
+    } catch (e) {
+      console.error("addToCart failed:", e)
+      toast.error("Could not add package to cart")
+    }
   }
 
-  const removeFromCart = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id))
+  const removeFromCart = (id: number | string) => {
+    remove(String(id))
     toast.info("Item removed from cart")
   }
 
-  const updateQuantity = (id: number, delta: number) => {
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const newQty = Math.max(1, item.quantity + delta)
-          return { ...item, quantity: newQty }
-        }
-        return item
-      })
-    )
+  const updateQuantity = (id: number | string, delta: number) => {
+    const current = storeItems.find((l) => l.product.id === String(id))
+    const next = Math.max(0, (current?.qty ?? 1) + delta)
+    if (next <= 0) {
+      remove(String(id))
+    } else {
+      setQty(String(id), Math.max(1, next))
+    }
   }
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
+  const cartTotal = storeTotal
+  const cartCount = storeCount
 
-  const filteredPackages = filter === "ALL" 
-    ? packages 
-    : packages.filter((p) => p.productType === filter)
+  const filteredPackages = filter === "ALL"
+    ? PACKAGES
+    : PACKAGES.filter((p) => p.network === filter)
 
   const handleCheckout = async () => {
-    if (!checkoutForm.name || !checkoutForm.email || !checkoutForm.phone) {
+    if (!checkoutForm.name.trim() || !checkoutForm.email.trim() || !checkoutForm.phone.trim()) {
       toast.error("Please fill in all required fields")
+      return
+    }
+    const phoneCheck = validateMpesaPhone(checkoutForm.phone)
+    if (!phoneCheck.valid || !phoneCheck.normalized) {
+      toast.error(phoneCheck.error ?? "Invalid M-Pesa phone number")
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(checkoutForm.email.trim())) {
+      toast.error("Please enter a valid email address")
       return
     }
 
     setIsSubmitting(true)
-
-    const orderDetails = cart
-      .map((item) => `${item.name} x${item.quantity} = TSh ${(item.price * item.quantity).toLocaleString()}`)
-      .join("\n")
-
-    const emailBody = `
-New Order from MEMA Website
-
-Customer Details:
-- Name: ${checkoutForm.name}
-- Email: ${checkoutForm.email}
-- Phone: ${checkoutForm.phone}
-${checkoutForm.notes ? `- Notes: ${checkoutForm.notes}` : ""}
-
-Order Details:
-${orderDetails}
-
-Total: TSh ${cartTotal.toLocaleString()}
-    `.trim()
-
-    const mailtoLink = `mailto:info@mema.co.tz?subject=New Order from ${encodeURIComponent(checkoutForm.name)}&body=${encodeURIComponent(emailBody)}`
-    
-    window.location.href = mailtoLink
-    
-    toast.success("Order created! Your email client has opened.")
-    setCart([])
-    localStorage.removeItem("mema_cart")
-    setShowCheckout(false)
-    setShowCart(false)
-    setCheckoutForm({ name: "", email: "", phone: "", notes: "" })
-    setIsSubmitting(false)
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: storeItems.map((l) => ({
+            id: l.product.id,
+            slug: l.product.slug,
+            name: l.product.name.en,
+            priceTZS: l.product.priceTZS,
+            qty: l.qty,
+          })),
+          phone: phoneCheck.normalized,
+          method: "mpesa",
+          customerName: checkoutForm.name.trim(),
+          customerEmail: checkoutForm.email.trim(),
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        throw new Error((data as { error?: string } | null)?.error ?? `Order failed (${res.status})`)
+      }
+      toast.success("Order created! Complete it on WhatsApp.", {
+        description: (data as { orderId?: string } | null)?.orderId ?? undefined,
+      })
+      if ((data as { whatsappLink?: string } | null)?.whatsappLink) {
+        window.open((data as { whatsappLink: string }).whatsappLink, "_blank", "noopener")
+      }
+      clearStoreCart()
+      setShowCheckout(false)
+      setShowCart(false)
+      setCheckoutForm({ name: "", email: "", phone: "", notes: "" })
+    } catch (e) {
+      console.error("packages checkout failed:", e)
+      toast.error(e instanceof Error ? e.message : "Checkout failed — please try again")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -303,7 +201,7 @@ Total: TSh ${cartTotal.toLocaleString()}
           </div>
 
           <div className="mb-12">
-            <h1 className="text-4xl font-bold text-foreground md:text-5xl mb-4">
+            <h1 className="text-balance text-4xl font-bold text-foreground md:text-5xl mb-4">
               Our <span className="text-accent">Packages</span>
             </h1>
             <p className="text-muted-foreground text-lg max-w-2xl">
@@ -313,34 +211,36 @@ Total: TSh ${cartTotal.toLocaleString()}
           </div>
 
           <div className="flex flex-wrap gap-2 mb-8">
-            {["ALL", "FIBER", "FWA", "SME_BOMBA", "MASTER_AIRTIME", "BULK_SMS", "DEDICATED"].map((type) => (
+            {["ALL", "4G", "5G"].map((type) => (
               <button
                 key={type}
                 onClick={() => setFilter(type)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                className={`min-h-[48px] px-4 py-2 rounded-full text-sm font-medium transition-all ${
                   filter === type
                     ? "bg-accent text-accent-foreground"
                     : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                 }`}
               >
-                {type.replace("_", " ")}
+                {type === "ALL" ? "All" : `${type} Packages`}
               </button>
             ))}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredPackages.map((pkg) => {
-              const Icon = productIcons[pkg.productType] || Sparkles
-              const colorClass = productColors[pkg.productType] || "from-gray-500 to-gray-600"
+              const Icon = productIcons[pkg.network] || Wifi
+              const colorClass = productColors[pkg.network] || "from-[#E60000] to-[#B91C1C]"
+              const speed = `${pkg.speedMbps} Mbps`
+              const featured = pkg.popular
               
               return (
                 <div
                   key={pkg.id}
                   className={`relative group rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:shadow-xl ${
-                    pkg.featured ? "ring-2 ring-accent" : ""
+                    featured ? "ring-2 ring-accent" : ""
                   }`}
                 >
-                  {pkg.featured && (
+                  {featured && (
                     <div className="absolute top-4 left-4 z-10">
                       <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground uppercase tracking-wider">
                         Featured
@@ -352,48 +252,42 @@ Total: TSh ${cartTotal.toLocaleString()}
                     <div className={`h-2 bg-gradient-to-r ${colorClass}`} />
                     
                     <div className="p-6">
-                      <div className="flex items-center gap-3 mb-4">
+                      <div className="flex min-w-0 flex-wrap items-center gap-3 mb-4">
                         <div className={`p-2 rounded-lg bg-gradient-to-r ${colorClass}`}>
                           <Icon className="h-5 w-5 text-white" />
                         </div>
                         <span className="text-xs text-muted-foreground uppercase tracking-wider">
-                          {pkg.productType.replace("_", " ")}
+                          {pkg.network} · {speed}
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-bold text-foreground mb-2">{pkg.name}</h3>
+                      <h3 className="text-lg font-bold text-foreground mb-2">{pkg.name.en}</h3>
                       <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                        {pkg.description}
+                        {pkg.bonus}
                       </p>
 
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {pkg.speed && (
-                          <span className="text-xs bg-secondary px-2 py-1 rounded">
-                            {pkg.speed}
-                          </span>
-                        )}
-                        {pkg.data && (
-                          <span className="text-xs bg-secondary px-2 py-1 rounded">
-                            {pkg.data}
-                          </span>
-                        )}
-                        {pkg.validity && (
-                          <span className="text-xs bg-secondary px-2 py-1 rounded">
-                            {pkg.validity}
-                          </span>
-                        )}
+                      <div className="flex min-w-0 flex-wrap gap-2 mb-4">
+                        <span className="text-xs bg-secondary px-2 py-1 rounded">
+                          {speed}
+                        </span>
+                        <span className="text-xs bg-secondary px-2 py-1 rounded">
+                          {pkg.bonus}
+                        </span>
+                        <span className="text-xs bg-secondary px-2 py-1 rounded">
+                          30 Days
+                        </span>
                       </div>
 
                       <div className="flex items-end justify-between">
                         <div>
                           <p className="text-xs text-muted-foreground uppercase tracking-wider">Price</p>
                           <p className="text-2xl font-bold text-accent">
-                            TSh {pkg.price.toLocaleString()}
+                            {formatTZS(pkg.priceTZS)}
                           </p>
                         </div>
                         <button
                           onClick={() => addToCart(pkg)}
-                          className="px-4 py-2 bg-accent text-accent-foreground rounded-full text-sm font-medium hover:opacity-90 transition-all flex items-center gap-1"
+                          className="min-h-[48px] px-4 py-2 bg-accent text-accent-foreground rounded-full text-sm font-medium hover:opacity-90 transition-all flex items-center gap-1"
                         >
                           <Plus className="h-4 w-4" />
                           Add
@@ -448,7 +342,7 @@ Total: TSh ${cartTotal.toLocaleString()}
                         <div className="flex-1">
                           <h3 className="font-medium text-foreground">{item.name}</h3>
                           <p className="text-sm text-accent font-bold">
-                            TSh {item.price.toLocaleString()}
+                            {formatTZS(item.price)}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -479,18 +373,25 @@ Total: TSh ${cartTotal.toLocaleString()}
                   <div className="border-t border-border pt-4 mb-6">
                     <div className="flex items-center justify-between text-lg font-bold">
                       <span>Total</span>
-                      <span className="text-accent">TSh {cartTotal.toLocaleString()}</span>
+                      <span className="text-accent">{formatTZS(cartTotal)}</span>
                     </div>
                   </div>
 
+                  <Link
+                    href="/cart"
+                    onClick={() => setShowCart(false)}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-accent py-3 font-bold text-accent-foreground transition-all hover:opacity-90"
+                  >
+                    <Send className="h-5 w-5" />
+                    Pay with M-Pesa — {formatTZS(cartTotal)}
+                  </Link>
                   <button
                     onClick={() => {
                       setShowCheckout(true)
                     }}
-                    className="w-full py-3 bg-accent text-accent-foreground rounded-full font-medium hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                    className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-border py-3 font-semibold text-muted-foreground transition-all hover:border-accent/50 hover:text-foreground"
                   >
-                    <Send className="h-5 w-5" />
-                    Proceed to Checkout
+                    Or request by email
                   </button>
                 </>
               )}
@@ -524,7 +425,7 @@ Total: TSh ${cartTotal.toLocaleString()}
                   type="text"
                   value={checkoutForm.name}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground"
+                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground text-[16px]"
                   placeholder="John Doe"
                   required
                 />
@@ -537,7 +438,7 @@ Total: TSh ${cartTotal.toLocaleString()}
                   type="email"
                   value={checkoutForm.email}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, email: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground"
+                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground text-[16px]"
                   placeholder="john@example.com"
                   required
                 />
@@ -550,7 +451,7 @@ Total: TSh ${cartTotal.toLocaleString()}
                   type="tel"
                   value={checkoutForm.phone}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, phone: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground"
+                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground text-[16px]"
                   placeholder="+255 700 000 000"
                   required
                 />
@@ -562,7 +463,7 @@ Total: TSh ${cartTotal.toLocaleString()}
                 <textarea
                   value={checkoutForm.notes}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, notes: e.target.value })}
-                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground"
+                  className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground text-[16px]"
                   placeholder="Any special requirements..."
                   rows={3}
                 />

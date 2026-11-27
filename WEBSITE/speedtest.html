@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Speed Test - Mema Holdings</title>
+        <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles/navbar.css">
+<link rel="stylesheet" href="styles/animations.css">
+<link rel="stylesheet" href="styles/normalize.css">
+<link rel="stylesheet" href="styles/wave-animation.css">
+<script src="js/scroll-animations.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </head>
+    <body><div id="loading-overlay">
+  <div class="spinner">
+    <div class="pulse red"></div>
+    <div class="pulse white"></div>
+    <div class="pulse red"></div>
+  </div>
+</div>
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+     <div class="logo-container">
+    <img src="images/vodacom-logo.png" alt="Vodacom Logo" class="logo">
+    <div class="company-name">
+      <span class="mema">MEMA</span>
+      <span class="holdings">HOLDINGS</span>
+    </div>
+  </div>
+                <nav class="desktop-nav">
+                    <ul class="nav-links">
+                        <li>
+                            <a href="index.html#products" class="nav-link">Products</a>
+                        </li>
+                        <li>
+                            <a href="index.html#packages" class="nav-link">Packages</a>
+                        </li>
+                        <li>
+                            <a href="index.html#contact" class="nav-link">Contact</a>
+                        </li>
+                        <li>
+                            <a href="speedtest.html" class="nav-link active">Speed Test</a>
+                        </li>
+                    </ul>
+                    <div class="nav-buttons">
+                        <button class="login-button">
+                            <i class="fas fa-user"></i>
+                            <span>Login</span>
+                        </button>
+                        <button class="cart-button">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-count">0</span>
+                        </button>
+                        <button class="language-button">
+                            <i class="fas fa-globe"></i>
+                            <span class="current-language">EN</span>
+                        </button>
+                        <div class="language-dropdown">
+                            <div class="language-option active" data-lang="en">
+                                <img src="https://flagcdn.com/w20/gb.png" alt="English">
+                                <span>English</span>
+                            </div>
+                            <div class="language-option" data-lang="sw">
+                                <img src="https://flagcdn.com/w20/tz.png" alt="Kiswahili">
+                                <span>Kiswahili</span>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+                <button class="mobile-menu-button">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+        <!-- Mobile Menu -->
+        <div class="mobile-menu">
+            <div class="mobile-menu-header">
+                <img src="images/vodacom-logo.png" alt="Vodacom Logo" class="logo">
+                <button class="close-menu-button">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="mobile-nav">
+                <ul>
+                    <li>
+                        <a href="index.html#products" class="mobile-nav-link">Products</a>
+                    </li>
+                    <li>
+                        <a href="index.html#packages" class="mobile-nav-link">Packages</a>
+                    </li>
+                    <li>
+                        <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+                    </li>
+                    <li>
+                        <a href="speedtest.html" class="mobile-nav-link">Speed Test</a>
+                    </li>
+                </ul>
+                <div class="mobile-buttons">
+                    <button class="login-button-mobile">
+                        <i class="fas fa-user"></i>
+                        <span>Login</span>
+                    </button>
+                    <button class="cart-button-mobile">
+                        <i class="fas fa-shopping-cart"></i>
+                    </button>
+                    <button class="language-button-mobile">
+                        <i class="fas fa-globe"></i>
+                        <span class="current-language-mobile">English</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="mobile-language-options">
+                        <div class="mobile-language-option active" data-lang="en">
+                            <img src="https://flagcdn.com/w20/gb.png" alt="English">
+                            <span>English</span>
+                        </div>
+                        <div class="mobile-language-option" data-lang="sw">
+                            <img src="https://flagcdn.com/w20/tz.png" alt="Kiswahili">
+                            <span>Kiswahili</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <!-- Login Modal -->
+        <div class="modal login-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Login to Your Account</h2>
+                    <p>Enter your credentials to access your Vodacom account.</p>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form class="login-form">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" placeholder="your.email@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                        <div class="form-footer">
+                            <a href="#" class="forgot-password">Forgot password?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Cart Sidebar -->
+        <div class="cart-sidebar">
+            <div class="cart-header">
+                <h2>Your Cart</h2>
+                <p>Review your items before checkout</p>
+                <button class="close-cart">&times;</button>
+            </div>
+            <div class="cart-body">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                    <button class="btn btn-primary">Browse Products</button>
+                </div>
+                <div class="cart-items-container" style="display: none;">
+                    <div class="cart-items">
+                    <!-- Cart items will be added here dynamically -->
+                    </div>
+                    <div class="cart-summary">
+                        <div class="cart-total">
+                            <span>Total:</span>
+                            <span class="total-amount">0 TZS</span>
+                        </div>
+                        <div class="checkout-form">
+                            <h3>Complete Your Order</h3>
+                            <form id="checkout-form">
+                                <div class="form-group">
+                                    <label for="checkout-name">Full Name</label>
+                                    <input type="text" id="checkout-name" name="name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="checkout-location">Location</label>
+                                    <input type="text" id="checkout-location" name="location" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="checkout-phone">Phone Number</label>
+                                    <input type="tel" id="checkout-phone" name="phone" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="checkout-email">Email</label>
+                                    <input type="email" id="checkout-email" name="email" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary checkout-btn">Complete Checkout
+            </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Notification Toast -->
+        <div class="toast-container">
+        <!-- Notifications will be added here dynamically -->
+        </div>
+        <!-- Main Content -->
+        <main>
+            <section class="speedtest-section">
+                <div class="speedtest-container">
+                    <div class="speedtest-header">
+                        <h1>Test Your Internet Speed</h1>
+                        <p>Check your current internet connection speed with our integrated speed test tool</p>
+                    </div>
+                    <div class="speedtest-content">
+                        <div class="speedtest-iframe-container">
+                            <!-- Fast.com Speed Test Embed -->
+                            <iframe class="speedtest-iframe" src="https://fast.com" frameborder="0" allowfullscreen style="width:100%; height:450px;"></iframe>
+                            <div style="text-align:center; padding:10px;">
+                                <a href="https://fast.com" target="_blank" rel="noopener noreferrer" class="speedtest-provider-link">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    Powered by Fast.com
+            
+                                </a>
+                            </div>
+                        </div>
+                        <div class="speedtest-info">
+                            <h2>Why Test Your Internet Speed?</h2>
+                            <p>Regular speed tests help you ensure you're getting the internet performance you're paying for. Here's why it matters:</p>
+                            <ul>
+                                <li>Verify that your connection meets the speeds promised by your package</li>
+                                <li>Identify potential issues with your network setup</li>
+                                <li>Determine if you need to upgrade your package for better performance</li>
+                                <li>Check if your router or equipment needs an upgrade</li>
+                            </ul>
+                            <p>If your speed test results are consistently lower than expected, contact our support team for assistance.</p>
+                            <div class="speedtest-packages">
+                                <h3>Recommended Packages Based on Your Needs</h3>
+                                <div class="speedtest-package-grid">
+                                    <div class="speedtest-package-card">
+                                        <div class="speedtest-package-header">
+                                            <h4>Basic Browsing</h4>
+                                            <span class="speedtest-package-type">4G</span>
+                                        </div>
+                                        <div class="speedtest-package-content">
+                                            <p>Perfect for email, social media, and web browsing</p>
+                                            <p class="speedtest-package-speed">Up to 10 Mbps</p>
+                                            <p class="speedtest-package-price">70,000 TZS/month</p>
+                                        </div>
+                                        <a href="index.html#packages" class="btn btn-secondary">View Package</a>
+                                    </div>
+                                    <div class="speedtest-package-card featured">
+                                        <div class="speedtest-package-header">
+                                            <h4>HD Streaming</h4>
+                                            <span class="speedtest-package-type">5G</span>
+                                        </div>
+                                        <div class="speedtest-package-content">
+                                            <p>Ideal for HD streaming, video calls, and gaming</p>
+                                            <p class="speedtest-package-speed">Up to 100 Mbps</p>
+                                            <p class="speedtest-package-price">250,000 TZS/month</p>
+                                        </div>
+                                        <a href="index.html#packages" class="btn btn-primary">View Package</a>
+                                    </div>
+                                    <div class="speedtest-package-card">
+                                        <div class="speedtest-package-header">
+                                            <h4>Pro Performance</h4>
+                                            <span class="speedtest-package-type">5G</span>
+                                        </div>
+                                        <div class="speedtest-package-content">
+                                            <p>For 4K streaming, large downloads, and multiple users</p>
+                                            <p class="speedtest-package-speed">Up to 350 Mbps</p>
+                                            <p class="speedtest-package-price">600,000 TZS/month</p>
+                                        </div>
+                                        <a href="index.html#packages" class="btn btn-secondary">View Package</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="index.html" class="back-to-home">
+                                <i class="fas fa-arrow-left"></i>
+                                Back to Homepage
+          
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-company">
+                        <img src="images/vodacom-logo-white.png" alt="Vodacom Logo" class="footer-logo">
+                        <p>Vodacom Tanzania is a leading provider of mobile telecommunications, offering voice, data, and converged services to over 15 million customers. Partner: MEMA Holdings</p>
+                        <div class="social-links">
+                            <a href="https://web.facebook.com/people/Vodacom-Unlimited-Certified-partner-MEMA/61574782637469/" class="social-link">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://x.com/VodacomUnlimted" class="social-link">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="social-link">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="social-link">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <h3>Products</h3>
+                        <ul>
+                            <li>
+                                <a href="index.html#products">5G Routers</a>
+                            </li>
+                            <li>
+                                <a href="index.html#products">4G Routers</a>
+                            </li>
+                            <li>
+                                <a href="index.html#products">Master Airtime</a>
+                            </li>
+                            <li>
+                                <a href="index.html#products">Bulk SMS</a>
+                            </li>
+                            <li>
+                                <a href="speedtest.html">Speed Test</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="footer-links">
+                        <h3>Packages</h3>
+                        <ul>
+                            <li>
+                                <a href="index.html#packages">4G Packages</a>
+                            </li>
+                            <li>
+                                <a href="index.html#packages">5G Packages</a>
+                            </li>
+                            <li>
+                                <a href="index.html#packages">Business Solutions</a>
+                            </li>
+                            <li>
+                                <a href="index.html#packages">Enterprise Plans</a>
+                            </li>
+                            <li>
+                                <a href="index.html#contact">Custom Solutions</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="footer-links">
+                        <h3>Support</h3>
+                        <ul>
+                            <li>
+                                <a href="index.html#contact">Contact Us</a>
+                            </li>
+                            <li>
+                                <a href="#">FAQs</a>
+                            </li>
+                            <li>
+                                <a href="#">Terms & Conditions</a>
+                            </li>
+                            <li>
+                                <a href="#">Privacy Policy</a>
+                            </li>
+                            <li>
+                                <a href="https://vodacom.co.tz/fwa/">Network Coverage</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>
+                        &copy;<span id="current-year"></span>
+                        Vodacom Tanzania. All rights reserved. Partner: MEMA Holdings
+                    </p>
+                </div>
+            </div>
+        </footer>
+        <!-- Overlay -->
+        <div class="overlay"></div>
+        <!-- Chatbot -->
+        <div class="chatbot-button">
+            <i class="fas fa-comments"></i>
+        </div>
+        <div class="chatbot-container">
+            <div class="chatbot-header">
+                <h3>Mema Assistant Bot</h3>
+                <button class="chatbot-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chatbot-messages">
+                <div class="chat-message bot">
+                    <div class="chat-bubble">Hello! I'm your Mema assistant. How can I help you today?
+      </div>
+                    <div class="chat-time">Just now</div>
+                </div>
+                <div class="chatbot-options">
+                    <div class="chatbot-option">Package Information</div>
+                    <div class="chatbot-option">Router Setup</div>
+                    <div class="chatbot-option">Billing Questions</div>
+                    <div class="chatbot-option">Technical Support</div>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" placeholder="Type your message here...">
+                <button class="chatbot-send">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <script src="script.js"></script>
+		<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const loadingOverlay = document.getElementById('loading-overlay');
+  const contentWrapper = document.querySelector('.content-wrapper');
+
+  // Simulate loading time (replace with your actual loading checks)
+  setTimeout(function() {
+    loadingOverlay.classList.add('fade-out');
+    contentWrapper.classList.add('loaded');
+
+    // Optional: Remove the loading overlay from the DOM after it fades out
+    setTimeout(function() {
+      loadingOverlay.style.display = 'none';
+    }, 500); // Matches the fade-out transition duration
+  }, 2000); // Adjust the timeout to match your actual loading time or conditions
+});
+</script>
+    </body>
+</html>

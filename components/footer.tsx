@@ -1,28 +1,42 @@
 "use client"
 
 import Image from "next/image"
-import { ExternalLink, Award, MapPin, Phone, Mail, Clock } from "lucide-react"
+import { ExternalLink, Award, MapPin, Phone, Mail, Clock, Truck, ShieldCheck, RotateCcw, Smartphone, CreditCard, Banknote } from "lucide-react"
 
 const footerLinks = {
-  Products: [
-    { label: "4G Routers", href: "#products" },
-    { label: "5G Routers", href: "#products" },
-    { label: "Unlimited Packages", href: "#packages" },
+  Solutions: [
+    { label: "All solutions", href: "/solutions" },
+    { label: "VodaFibre & FWA", href: "/solutions" },
+    { label: "SME Bundles", href: "/m2m/sme" },
+    { label: "Devices & Routers", href: "/products" },
   ],
-  Services: [
-    { label: "Lipa Kwa Simu", href: "#services" },
-    { label: "M2M Solutions", href: "#services" },
-    { label: "M-Kulima", href: "#services" },
+  "M2M & Internet": [
+    { label: "M2M Overview", href: "/m2m" },
+    { label: "FWA Internet", href: "/m2m/fwa" },
+    { label: "IoT & Fleet", href: "/m2m/iot" },
+    { label: "VodaFibre", href: "/m2m/vodafibre" },
   ],
-  "Agri-Business": [
-    { label: "Grains & Cereals", href: "#agri" },
-    { label: "Spices & Beans", href: "#agri" },
-    { label: "4Cs (Coffee, Cocoa...)", href: "#agri" },
+  Lipa: [
+    { label: "Lipa Till", href: "/lipa" },
+    { label: "Lipa mdogo mdogo", href: "/lipa" },
+    { label: "M-Pesa Payments", href: "/lipa" },
+  ],
+  "M-Kulima": [
+    { label: "M-Kulima Platform", href: "/m-kulima" },
+    { label: "G-Hub Digitisation", href: "/m-kulima" },
+    { label: "Agri-Business", href: "/agri-business" },
   ],
   Company: [
-    { label: "About Us", href: "#about" },
-    { label: "Contact", href: "#contact" },
-    { label: "Careers", href: "#contact" },
+    { label: "About MEMA", href: "/about" },
+    { label: "Resources", href: "/blog" },
+    { label: "Contact", href: "/contact" },
+    { label: "Request a service", href: "/request-service" },
+  ],
+  Support: [
+    { label: "Help centre", href: "/faq" },
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
+    { label: "Talk to sales", href: "/contact" },
   ],
 }
 
@@ -89,33 +103,21 @@ const socialLinks = [
   },
   {
     label: "X (Twitter)",
-    href: "#",
+    href: "https://x.com/VodacomUnlimted",
     icon: XTwitterIcon,
     hoverColor: "hover:bg-foreground hover:text-background",
   },
   {
     label: "Facebook",
-    href: "#",
+    href: "https://web.facebook.com/people/Vodacom-Unlimited-Certified-partner-MEMA/61574782637469/",
     icon: FacebookIcon,
     hoverColor: "hover:bg-[#1877F2] hover:text-white",
-  },
-  {
-    label: "YouTube",
-    href: "#",
-    icon: YouTubeIcon,
-    hoverColor: "hover:bg-[#FF0000] hover:text-white",
-  },
-  {
-    label: "TikTok",
-    href: "#",
-    icon: TikTokIcon,
-    hoverColor: "hover:bg-foreground hover:text-background",
   },
 ]
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-border bg-secondary/30 pt-16 pb-8">
+    <footer className="relative bg-[#25282b] pt-16 pb-8 text-white/70">
       <div className="mx-auto max-w-7xl px-6">
         {/* Articles & Awards Section */}
         <div className="mb-16 rounded-2xl glass-card p-8">
@@ -153,50 +155,58 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-12 lg:flex-row lg:gap-20">
-          {/* Brand */}
+          {/* Brand — MEMA distinct from Vodacom Partner */}
           <div className="max-w-xs">
             <div className="flex items-center gap-3 mb-4">
               <Image
-                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/MEMA%20LOGO-GFtjxcuDxQVwf6L9kK3L4s0ot9Sp77.png"
+                src="/assets/img/mema-logo.png"
                 alt="MEMA Logo"
                 width={48}
                 height={48}
-                className="h-10 w-auto"
+                className="h-10 w-auto rounded-md bg-white p-0.5"
               />
               <div>
-                <p className="text-sm font-bold tracking-wider text-foreground uppercase">MEMA Holdings</p>
-                <p className="text-[10px] tracking-widest text-muted-foreground uppercase">Limited</p>
+                <p className="text-sm font-bold tracking-wider text-white uppercase">MEMA Holdings</p>
+                <p className="text-[10px] tracking-widest text-white/70 uppercase">Limited</p>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#E60000]/60 bg-[#E60000]/10 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-white">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#E60000]" />
+              Vodacom Tanzania Partner
+            </span>
+            <p className="text-sm text-white/70 leading-relaxed mb-4">
               A multi-product company offering Vodacom partnership products and premium agricultural commodities from Tanzania to the world.
             </p>
 
             {/* Contact details */}
             <div className="space-y-2 mb-6">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4 text-accent flex-shrink-0" />
-                <span>2nd Floor Wing B, Victoria House, New Bagamoyo Rd, Dar es Salaam</span>
+              <div className="flex items-center gap-2 text-sm text-white/70">
+                <MapPin className="h-4 w-4 text-[#E60000] flex-shrink-0" />
+                <span>Victoria House, 2nd Fl Wing B, New Bagamoyo Rd, Dar es Salaam</span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Phone className="h-4 w-4 text-accent flex-shrink-0" />
-                <span>+255 655 210 316</span>
+              <div className="flex items-center gap-2 text-sm text-white/70">
+                <Phone className="h-4 w-4 text-[#E60000] flex-shrink-0" />
+                <a href="tel:+255655210316" className="transition-colors hover:text-white">+255 655 210 316</a>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Mail className="h-4 w-4 text-primary flex-shrink-0" />
-                <span>support@memaholdings.com</span>
+              <div className="flex items-center gap-2 text-sm text-white/70">
+                <Mail className="h-4 w-4 text-[#E60000] flex-shrink-0" />
+                <a href="mailto:info@mema.co.tz" className="transition-colors hover:text-white">info@mema.co.tz</a>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4 text-primary flex-shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-white/70">
+                <Mail className="h-4 w-4 text-[#E60000] flex-shrink-0" />
+                <a href="mailto:support@memaholdings.com" className="transition-colors hover:text-white">support@memaholdings.com</a>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-white/70">
+                <Clock className="h-4 w-4 text-[#E60000] flex-shrink-0" />
                 <span>Mon-Fri: 8:00 AM - 4:00 PM</span>
               </div>
             </div>
 
-            <p className="text-xs text-primary font-semibold italic mb-6">
+            <p className="text-xs text-white font-semibold italic mb-6">
               {"\"Healthy is Our Wealthy\""}
             </p>
 
-            {/* Modern Social Icons */}
+            {/* Socials — kept */}
             <div className="flex flex-wrap gap-2">
               {socialLinks.map((s) => (
                 <a
@@ -204,7 +214,7 @@ export default function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-muted-foreground transition-all duration-300 ${s.hoverColor}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white/70 transition-all duration-300 ${s.hoverColor}`}
                   aria-label={s.label}
                 >
                   <s.icon className="h-4 w-4" />
@@ -213,22 +223,34 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Links */}
-          <div className="flex-1 grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {/* Links — Solutions / M2M / Lipa / M-Kulima / Company / Support */}
+          <div className="flex-1 grid grid-cols-2 gap-8 sm:grid-cols-3 xl:grid-cols-6">
             {Object.entries(footerLinks).map(([category, links]) => (
               <div key={category}>
-                <h4 className="text-sm font-bold text-foreground uppercase tracking-wider mb-4">
+                <h4 className="mb-4 inline-block border-b-2 border-[#E60000] pb-1 text-sm font-bold text-white uppercase tracking-wider">
                   {category}
                 </h4>
                 <ul className="space-y-2">
                   {links.map((link) => (
                     <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        {link.label}
-                      </a>
+                      {link.href.startsWith("http") ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-sm text-white/70 transition-colors hover:text-white"
+                        >
+                          {link.label}
+                          <ExternalLink className="h-3 w-3" aria-hidden />
+                        </a>
+                      ) : (
+                        <a
+                          href={link.href}
+                          className="text-sm text-white/70 transition-colors hover:text-white"
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -237,20 +259,79 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row">
-          <p className="text-xs text-muted-foreground">
-            {'\u00A9'} {new Date().getFullYear()} MEMA Holdings Limited. All rights reserved.
-          </p>
+        {/* Payments row — kept */}
+        <div className="mt-12 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+          <span className="text-[12px] font-bold uppercase tracking-[0.16em] text-white/70">
+            We accept
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E60000]/10 px-3 py-1.5 text-xs font-bold text-[#E60000]">
+            <Smartphone className="h-3.5 w-3.5" aria-hidden /> M-Pesa
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-foreground">
+            <Smartphone className="h-3.5 w-3.5" aria-hidden /> Airtel Money
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-foreground">
+            <Smartphone className="h-3.5 w-3.5" aria-hidden /> Tigo Pesa
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-foreground">
+            <CreditCard className="h-3.5 w-3.5" aria-hidden /> Visa / Mastercard
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-foreground">
+            <Banknote className="h-3.5 w-3.5" aria-hidden /> Cash on Delivery
+          </span>
+        </div>
+
+        {/* Trust row — kept */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+            <Truck className="h-5 w-5 shrink-0 text-[#E60000]" aria-hidden />
+            <div>
+              <p className="text-sm font-bold text-white">Fast delivery</p>
+              <p className="text-[12px] text-white/70">Free in Dar es Salaam</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-[#E60000]" aria-hidden />
+            <div>
+              <p className="text-sm font-bold text-white">Secure payments</p>
+              <p className="text-[12px] text-white/70">M-Pesa, card & COD</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+            <RotateCcw className="h-5 w-5 shrink-0 text-[#E60000]" aria-hidden />
+            <div>
+              <p className="text-sm font-bold text-white">Easy returns</p>
+              <p className="text-[12px] text-white/70">7-day device warranty check</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar — legal 12px */}
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row">
+          <div>
+            <p className="text-[12px] text-white/70">
+              {'©'} {new Date().getFullYear()} MEMA Holdings Limited. All rights reserved.
+            </p>
+            <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-white/70">
+              MEMA Holdings is an authorised Vodacom Business partner. Vodacom, M-Pesa and related marks are trademarks of Vodacom Group.
+            </p>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-white/70">
+              <a href="/privacy" className="transition-colors hover:text-white">Privacy</a>
+              <a href="/terms" className="transition-colors hover:text-white">Terms</a>
+              <a href="/faq" className="transition-colors hover:text-white">FAQ</a>
+            </p>
+          </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground">Official Partner of</span>
-            <Image
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vodacom-logo-QiUwqdFA9Ir1tG1GledDYMWvVQIRmI.png"
-              alt="Vodacom Business"
-              width={120}
-              height={36}
-              className="h-8 w-auto opacity-80"
-            />
+            <span className="text-[12px] text-white/70">Official Partner of</span>
+            <span className="rounded-full border border-[#E60000]/60 bg-white p-1">
+              <Image
+                src="/assets/img/vodacom-logo.png"
+                alt="Vodacom Business"
+                width={120}
+                height={36}
+                className="h-8 w-auto opacity-100"
+              />
+            </span>
           </div>
         </div>
       </div>
