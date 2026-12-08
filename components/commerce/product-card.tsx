@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
 
 export type CommerceLang = "en" | "sw"
 
-const SUPPORT_PHONE_HREF = "tel:+255655210316"
+const SUPPORT_PHONE_HREF = "tel:+255753221868"
 const CONTACT_HREF = "/#contact"
 /** Lipa mdogo mdogo instalments are offered on higher-ticket devices. */
 const LIPA_THRESHOLD_TZS = 100000

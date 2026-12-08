@@ -1,5 +1,7 @@
 # MEMA Premium Rework — Vodacom Partner Ecommerce
 
+> **Superseded for the React rework (December 2026):** this document describes the previous implementation, including PostgreSQL, mock payments and mock coverage. The current deployment uses Next.js + MySQL. See `docs/CPANEL-HOSTING.md` and `docs/rework/IMPLEMENTATION.md`. Do not use the old credentials or SQL setup below.
+
 > Single source of truth for the premium rework: new public APIs, pages,
 > components, i18n, promos, M-Pesa flow, env, setup and preview.
 > Codebase root: `E:\OPENCODE_PROJECTS\MEMA\`

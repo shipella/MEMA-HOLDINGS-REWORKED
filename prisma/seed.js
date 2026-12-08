@@ -1,74 +1,21 @@
 const { PrismaClient } = require("@prisma/client")
 const bcrypt = require("bcryptjs")
-
 const prisma = new PrismaClient()
-
 async function main() {
-  console.log("Seeding database...")
-
-  const roles = [
-    "Admin",
-    "Sales Manager",
-    "Business Manager",
-    "FWA Supervisor",
-    "M2M Supervisor",
-    "Lipa Supervisor",
-    "Business Analyst",
-    "Credit Control",
-    "Uploading Team",
-    "Sales Agent"
-  ]
-
-  for (const roleName of roles) {
-    await prisma.role.upsert({
-      where: { name: roleName },
-      update: {},
-      create: { name: roleName },
-    })
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+  const password = process.env.ADMIN_PASSWORD
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password || password.length < 16) {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 16 characters). No default credentials are provided.")
   }
-  console.log("Roles created")
-
-  const adminRole = await prisma.role.findFirst({ where: { name: "Admin" } })
-  
-  if (!adminRole) {
-    console.error("Admin role not found!")
-    process.exit(1)
-  }
-
-  const hashedPassword = await bcrypt.hash("Mema@2025", 10)
-  
-  const existingAdmin = await prisma.user.findFirst({
-    where: { email: "admin@mema.co.tz" },
+  if (Buffer.byteLength(password, "utf8") > 72) throw new Error("ADMIN_PASSWORD must be at most 72 UTF-8 bytes.")
+  const role = await prisma.role.upsert({ where: { name: "Admin" }, create: { name: "Admin" }, update: {} })
+  await prisma.role.upsert({ where: { name: "Sales Agent" }, create: { name: "Sales Agent" }, update: {} })
+  // Re-running bootstrap never silently resets an existing user's password.
+  await prisma.user.upsert({
+    where: { email }, update: {},
+    create: { email, password: await bcrypt.hash(password, 12), name: "MEMA Administrator", roleId: role.id },
   })
-
-  if (existingAdmin) {
-    await prisma.user.update({
-      where: { id: existingAdmin.id },
-      data: { 
-        password: hashedPassword,
-        name: "CRM Admin",
-        roleId: adminRole.id,
-      },
-    })
-    console.log("Admin user updated: admin@mema.co.tz / Mema@2025")
-  } else {
-    await prisma.user.create({
-      data: {
-        email: "admin@mema.co.tz",
-        password: hashedPassword,
-        name: "CRM Admin",
-        roleId: adminRole.id,
-      },
-    })
-    console.log("Admin user created: admin@mema.co.tz / Mema@2025")
-  }
-
-  console.log("Database seeded successfully!")
+  console.log("Administrator bootstrap complete. Existing credentials, if any, were preserved.")
 }
-
-main()
-  .catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
+main().catch(() => { console.error("Bootstrap failed. Check administrator environment variables and MySQL connectivity."); process.exitCode = 1 })
   .finally(() => prisma.$disconnect())

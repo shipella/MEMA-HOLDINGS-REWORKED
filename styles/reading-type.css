@@ -1,0 +1,98 @@
+/* 10pt at the browser's default size; scales with user font preferences. */
+:root {
+  --reading-size: calc(1rem * 5 / 6);
+}
+
+.mema-site.vodacom-theme,
+body .crm-workspace {
+  font-size: var(--reading-size);
+}
+
+/* Copy and controls form a separate type scale from headings, artwork, and invoices. */
+:is(.mema-site.vodacom-theme, .crm-workspace)
+  :is(p, a, button, input, textarea, select, label, li, dt, dd, th, td, summary, legend, output, small):not(:where(.commercial-invoice-preview *, :is(h1, h2, h3, h4, h5, h6) *, .partner-vodacom small)) {
+  font-size: var(--reading-size) !important;
+}
+
+:is(.mema-site.vodacom-theme, .crm-workspace)
+  :is(.eyebrow, .product-badge, .product-category, .top-seller-chip, .detail-perks, .footer-bottom,
+      .billboard-caption strong, .billboard-edition, .breadcrumbs, .document-upload strong,
+      .product-price-row strong, .solution-card-top span, .solution-index, .story-facts span,
+      .scene-topline span, .hero-reassurance, .stage-spec span, .stage-stamp :is(span,strong),
+      .photo-stage-label :is(span,strong), .icon-button b,
+      .document-upload > span, .application-checkbox, .catalogue-preview, .union-list, .crm-nav-heading,
+      .crm-brand-text, .crm-user strong, .crm-breadcrumb, .crm-overline, .crm-notice, .crm-footnote,
+      .crm-metric-label, .crm-pagination, .crm-pop-head span, .crm-notice-item strong,
+      .crm-profile-head strong, .crm-role-chip, .crm-avatar, .crm-bell-badge, .portfolio-icon,
+      .login-portfolios, .pipeline-summary > span, .pipeline-bars > div > div,
+      .pipeline-bars b, .portfolio-list strong, .crm-support-count, .crm-support-count strong,
+      .crm-table td > strong, .status-tag, .commerce-status, .commerce-order-details,
+      .catalogue-availability-hint, .commerce-image-preview, .commerce-sales-total span) {
+  font-size: var(--reading-size) !important;
+}
+
+.mema-site.vodacom-theme .navigation-glass .dock-login > span {
+  font-size: inherit;
+}
+
+.mema-site.vodacom-theme .partner-header {
+  --reading-size: 1rem;
+}
+
+@media (max-width: 700px) {
+  :is(.mema-site.vodacom-theme, .crm-workspace) :is(input, textarea, select) {
+    --reading-size: 1rem;
+  }
+}
+
+.mema-site.vodacom-theme .product-actions {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.mema-site.vodacom-theme .product-actions .cart-button {
+  flex: 1 0 100%;
+}
+
+.mema-site.vodacom-theme .product-badge {
+  max-width: calc(100% - 24px);
+  white-space: normal;
+}
+
+.mema-site.vodacom-theme .billboard-caption {
+  overflow-wrap: anywhere;
+}
+
+.mema-site.vodacom-theme .icon-button b {
+  width: auto;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 3px;
+}
+
+.crm-workspace .crm-footnote {
+  flex-wrap: wrap;
+}
+
+.crm-workspace .crm-bell-badge {
+  min-width: 23px;
+  height: 23px;
+}
+
+@media (max-width: 440px) {
+  .mema-site.vodacom-theme .navigation-glass .dock-home,
+  .mema-site.vodacom-theme .billboard-edition {
+    display: none;
+  }
+
+  .mema-site.vodacom-theme .billboard-caption {
+    max-width: 34%;
+  }
+}
+
+@media (max-width: 360px) {
+  .crm-workspace .crm-breadcrumb-root,
+  .crm-workspace .crm-breadcrumb > svg {
+    display: none;
+  }
+}

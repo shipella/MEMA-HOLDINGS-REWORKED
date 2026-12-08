@@ -1,0 +1,210 @@
+/* Vodacom brand fonts (as served on vodacom.co.tz) with Open Sans fallback. */
+@font-face{font-family:'VodafoneLt';src:url(https://vodacom.co.tz/fonts/VodafoneLt-Regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'VodafoneLt';src:url(https://vodacom.co.tz/fonts/VodafoneRg-Bold.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'VodafoneLt';src:url(https://vodacom.co.tz/fonts/VodafoneExB-Regular.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:'VodafoneBd';src:url(https://vodacom.co.tz/fonts/VodafoneRg-Bold.woff2) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'VodafoneEb';src:url(https://vodacom.co.tz/fonts/VodafoneExB-Regular.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+:root{--font-site:'VodafoneLt',var(--font-opensans),'Open Sans',sans-serif;--font-display:'VodafoneBd','VodafoneLt',var(--font-opensans),sans-serif}
+body{font-family:var(--font-site)}
+.mema-site{font-family:var(--font-site)}
+.mema-site h1,.mema-site h2,.mema-site h3{font-family:var(--font-display)}
+/* Vodacom red/white presentation, layered over the shared layout. */
+.mema-site.vodacom-theme{--site-ink:#202020;--site-muted:#626262;--site-paper:#fafafa;background:#fff}
+.vodacom-theme .partner-header,.vodacom-theme:has(.cinematic-hero) .partner-header{position:sticky;inset:0 0 auto;z-index:40;background:#ffffffed;border:0;backdrop-filter:blur(16px)}
+.partner-header-row{width:min(1450px,calc(100% - 64px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:105px}
+.partner-mema{flex-shrink:0;display:flex;align-items:center}
+.partner-mema img{width:86px;height:64px;object-fit:contain}
+.partner-vodacom{display:grid;justify-items:center;gap:3px;flex-shrink:0}
+.partner-vodacom img{width:50px;height:50px;object-fit:contain}
+.partner-vodacom small{font-size:7px;font-weight:800;letter-spacing:.08em;color:#626262}
+.glass-surface{position:relative;display:flex;align-items:center;isolation:isolate;border:1px solid #ddd;box-shadow:0 1px 1px #00000008,0 5px 15px #00000005}
+.glass-surface__filter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:-1}
+.glass-surface--svg{background:hsl(0 0% 100% / var(--glass-frost,.3));backdrop-filter:var(--filter-id) saturate(1.2);-webkit-backdrop-filter:var(--filter-id) saturate(1.2)}
+.glass-surface--fallback{background:#ffffffd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.glass-surface__content{display:flex;width:100%;height:100%;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1;padding:6px 13px 6px 24px;border-radius:inherit}
+.glass-surface__sheen{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 1px #fff;pointer-events:none}
+.navigation-glass{max-width:1090px;flex:1}
+.navigation-glass .desktop-nav{gap:clamp(12px,1.65vw,25px)}
+.navigation-glass .desktop-nav a{font-size:12px}
+.navigation-glass .nav-actions{gap:8px}
+.navigation-glass .dock-home{display:none}
+.dock-login{display:flex;align-items:center;gap:7px;font-size:10px;white-space:nowrap;min-height:44px;border-left:1px solid #ddd;padding:0 8px 0 14px}
+.navigation-glass .language-switch{font-size:10px;padding:0 7px}
+.vodacom-theme .desktop-nav a:after{background:#e60000!important}
+.home-billboard{background:#fff;overflow:hidden}
+.billboard-frame{position:relative;min-height:700px;height:min(800px,calc(100svh - 105px));max-width:1600px;margin:auto;isolation:isolate;perspective:1100px}
+.billboard-router-wrap{position:absolute;left:32%;top:2%;width:36%;height:88%;z-index:2;transform-style:preserve-3d;will-change:transform;pointer-events:none}
+.billboard-router-wrap .billboard-router{position:relative;left:auto;top:auto;width:100%;height:100%}
+.billboard-intro{position:absolute;left:5%;top:22px}
+.billboard-intro .eyebrow{color:#c40000;font-size:9px}
+.billboard-intro p{font-size:12px;margin-top:8px}
+.home-billboard h1{margin:0;position:absolute;inset:0;font-family:var(--font-space-grotesk),sans-serif;font-weight:700;letter-spacing:-.085em;line-height:.9}
+.billboard-word{position:absolute;white-space:nowrap;width:100%;text-align:center;font-size:clamp(64px,12.4vw,195px)}
+.billboard-word-back{top:20%;color:#e60000;z-index:0}
+.billboard-word-front{top:46%;z-index:3;color:#e60000}
+.billboard-router{position:absolute;left:32%;top:6%;width:36%;height:78%;object-fit:contain;z-index:2;filter:drop-shadow(15px 25px 22px #0000001a);pointer-events:none}
+.billboard-actions{position:absolute;left:5%;bottom:16%;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.billboard-actions .site-button{border-radius:30px;padding:14px 25px;min-width:185px}
+.billboard-plan-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:12px;font-weight:600;padding:0 8px;width:185px}
+.billboard-caption{position:absolute;right:5%;bottom:17%;display:flex;align-items:center;gap:14px}
+.billboard-caption>span{border:1px solid #ddd;border-radius:50%;padding:15px;color:#e60000}
+.billboard-caption small{font-size:8px;letter-spacing:.1em;color:#626262}
+.billboard-caption strong{display:block;font-size:14px;margin-top:5px}
+.billboard-caption p{font-size:10px;margin-top:4px}
+.billboard-discover,.billboard-edition{position:absolute;bottom:28px;font-size:9px;letter-spacing:.06em}
+.billboard-discover{left:5%;display:flex;align-items:center;gap:13px;min-height:44px}
+.billboard-edition{right:5%;bottom:45px;color:#686868}
+.vodacom-theme .site-button:not(.light):not(.outline),.vodacom-theme .hero-kulima .site-button{background:#e60000;border-color:#e60000;color:#fff}
+.vodacom-theme .site-button:hover{background:#bf0000}
+.vodacom-theme .filter-pills button[aria-pressed=true]{background:#202d24;border-color:#202d24}
+.vodacom-theme :is(.catalogue-section,.steps-section,.values-section,.team-section,.commodities-section,.connection-card){background:#fafafa;border-color:#e9e9e9}
+.vodacom-theme :is(.enquiry-section,.kulima-impact){background:#fff3f3}
+.vodacom-theme .enquiry-form{border-color:#e8e8e8}
+.vodacom-theme .enquiry-form :is(input,select,textarea){background:#fff;border-color:#d8d8d8}
+.vodacom-theme .solution-card{background:#e60000;color:#fff}
+.vodacom-theme .solution-card:after{background:linear-gradient(180deg,#e60000,transparent 75%)}
+.vodacom-theme .solution-card p{color:#fff}
+.vodacom-theme :is(.shop-card,.plan-card){border-color:#e0e0e0}
+.vodacom-theme .product-image{background:#f6f6f6}
+.vodacom-theme .product-badge{background:#fff;border-color:#ddd;color:#555}
+.vodacom-theme :is(.product-category,.catalogue-note,.source-note){color:#626262!important}
+.vodacom-theme .product-info>p{min-height:76px}
+.vodacom-theme .cart-button{margin-top:18px;width:100%;gap:12px;min-height:46px;border-radius:8px;font-size:12px}
+.vodacom-theme .featured-plan{background:#fff3f3;border-color:#e60000;color:#202020}
+.vodacom-theme .featured-plan :is(p,ul,.eyebrow){color:#626262}
+.vodacom-theme .plan-card small{font-size:12px}
+.vodacom-theme .page-intro{background:#fff3f3;color:#202020;border-bottom:1px solid #f2dede}
+.vodacom-theme .page-intro :is(p,.eyebrow){color:#626262}
+.vodacom-theme .page-intro h1 em{color:#e60000}
+.vodacom-theme .site-footer{background:#ad0000}
+.vodacom-theme .site-footer :is(p,a,.eyebrow,.footer-bottom){color:#fff}
+.vodacom-theme .footer-top .eyebrow{font-size:13px}
+.vodacom-theme .footer-columns :is(h3,p,a){font-size:15px;line-height:1.6}
+.vodacom-theme .footer-bottom{font-size:13px}
+@media(min-width:701px){.vodacom-theme .footer-bottom{padding-inline-end:40px}}
+.footer-credit{display:inline-flex;align-items:center;align-self:flex-start;gap:6px}
+.vodacom-theme .product-info>p,.vodacom-theme .plan-card :is(ul,p){font-size:14px;line-height:1.5}
+.vodacom-theme .plan-card .site-button,.vodacom-theme .cart-button{font-size:13px}
+.vodacom-theme :is(.shop-card,.plan-card,.product-detail) .site-button:not(.light):not(.outline):disabled{background:#ededed;border-color:#ddd;color:#454545;opacity:1}
+.vodacom-theme .site-footer :is(.footer-top,.footer-columns,.footer-bottom){border-color:#ffffff40}
+.vodacom-theme .site-footer .site-button{background:#fff;color:#b30000;border-color:#fff}
+.vodacom-theme .site-footer .footer-logo{background:transparent;padding:0;border-radius:0;width:110px;height:auto}
+/* Mobile dropdown menu animation + staggered links */
+.vodacom-theme .mobile-navigation{animation:mobile-menu-in .28s cubic-bezier(.32,.72,.35,1) both}
+.vodacom-theme .mobile-navigation a{animation:mobile-link-in .4s cubic-bezier(.32,.72,.35,1) both}
+.vodacom-theme .mobile-navigation a:nth-child(2){animation-delay:.04s}.vodacom-theme .mobile-navigation a:nth-child(3){animation-delay:.08s}.vodacom-theme .mobile-navigation a:nth-child(4){animation-delay:.12s}.vodacom-theme .mobile-navigation a:nth-child(5){animation-delay:.16s}.vodacom-theme .mobile-navigation a:nth-child(6){animation-delay:.2s}.vodacom-theme .mobile-navigation a:nth-child(7){animation-delay:.24s}.vodacom-theme .mobile-navigation a:nth-child(8){animation-delay:.28s}.vodacom-theme .mobile-navigation a:nth-child(9){animation-delay:.32s}
+@keyframes mobile-menu-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes mobile-link-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+/* Product card actions + details */
+.product-actions{display:flex;align-items:center;gap:14px;margin-top:18px}
+.product-actions .cart-button{margin-top:0;flex:1}
+.details-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;font-weight:700;color:#b30000;white-space:nowrap}
+.details-link:hover{text-decoration:underline}
+.plan-details{margin-top:12px}
+.top-seller-badge{background:#e60000!important;border-color:#e60000!important;color:#fff!important}
+.top-seller-chip{display:inline-flex;margin:12px 0 0;padding:6px 12px;border-radius:20px;background:#e60000;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+/* Product detail facts */
+.detail-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin:22px 0;padding:18px 0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8}
+.detail-facts dt{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#626262}
+.detail-facts dd{font-size:13.5px;font-weight:600;margin-top:4px}
+.detail-subhead{font-size:16px;margin:24px 0 12px}
+.detail-perks{display:grid;gap:10px;margin:22px 0;font-size:12.5px;color:#4d4d4d}
+.detail-perks span{display:flex;align-items:center;gap:9px}
+.detail-perks svg{color:#c80000;flex-shrink:0}
+.detail-availability{font-weight:600;font-size:13px!important}
+/* Office / map */
+.office-section{padding:100px 0;background:#fff}
+.office-map-frame{border-radius:16px;overflow:hidden;border:1px solid #e5e5e5;min-height:340px}
+.office-map{width:100%;height:100%;min-height:340px;border:0;display:block}
+.office-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+/* Commodity cards (M-Kulima) */
+.commodity-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.commodity-card{background:#fff;border:1px solid #e6e2d9;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.commodity-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(20,30,20,.12)}
+.commodity-card img{width:100%;height:185px;object-fit:cover}
+.commodity-card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.commodity-card-body h3{font-size:16px}
+.commodity-card-body p{font-size:12px;flex:1}
+.commodity-card-body .text-link{font-size:12px;min-height:38px}
+.commodity-card-body .commodity-btn{align-self:flex-start;margin-top:8px}
+/* Back to top (all public pages) */
+.back-to-top{position:fixed;right:20px;bottom:20px;z-index:80;width:48px;height:48px;border-radius:50%;background:#e60000;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:pointer;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .18s ease-out,transform .18s ease-out,background-color .15s ease-out}
+.back-to-top.is-visible{opacity:1;transform:none;pointer-events:auto}
+.back-to-top:hover{background:#bf0000;transform:translateY(-2px)}
+.back-to-top:focus-visible{outline:3px solid #b30000;outline-offset:3px}
+@media(max-width:700px){.back-to-top{right:16px;bottom:16px;width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none;transform:none}.back-to-top:hover{transform:none}}
+/* Circular gallery stage */
+.kulima-gallery-section{background:#fff;color:#202020;padding:100px 0 90px}
+.kulima-gallery-section .eyebrow{color:#b30000}
+.kulima-gallery-section .section-heading p{color:#626262}
+/* Team — circular headshots (reference: team.webp) */
+.vodacom-theme .team-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:44px 28px}
+.vodacom-theme .team-grid article{text-align:center}
+.vodacom-theme .team-grid img{width:176px;height:176px;max-width:100%;border-radius:50%;object-fit:cover;background:#f4f4f4;margin:0 auto}
+.vodacom-theme .team-grid h3{font-size:15px;font-weight:600;margin:18px 0 5px}
+.vodacom-theme .team-grid p{font-size:12.5px;color:#626262;margin:0}
+@media(max-width:1050px){.vodacom-theme .team-grid{grid-template-columns:repeat(3,1fr);gap:36px 20px}}
+@media(max-width:600px){.vodacom-theme .team-grid{grid-template-columns:repeat(2,1fr);gap:32px 16px}.vodacom-theme .team-grid img{width:132px;height:132px}}
+.gallery-stage{height:600px;position:relative}
+@media(max-width:1050px){.commodity-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.commodity-grid{grid-template-columns:repeat(2,1fr);gap:12px}.commodity-card img{height:130px}.gallery-stage{height:470px}.office-section{padding:65px 0}.office-map,.office-map-frame{min-height:300px}.detail-facts{grid-template-columns:1fr 1fr;gap:12px 16px}}
+@media(max-width:420px){.commodity-grid{grid-template-columns:1fr 1fr}.commodity-card-body{padding:12px}.commodity-card-body h3{font-size:14px}}
+.vodacom-theme .story-facts svg,.vodacom-theme .check-list svg{color:#c80000}
+.vodacom-theme .catalogue-preview{background:#fff5e7;border:1px solid #dfc59e;padding:12px 16px;border-radius:8px;color:#61420d;font-size:12px;margin-bottom:22px}
+.vodacom-theme .cinematic-hero{background:#fff;color:#202020}
+.vodacom-theme .cinematic-hero .hero-atmosphere,.vodacom-theme .hero-kulima .hero-atmosphere{background:#fff3f3}
+.vodacom-theme .cinematic-hero .hero-light{background:radial-gradient(circle,#edb5b560,transparent 65%)}
+.vodacom-theme .scene-photograph:after,.vodacom-theme .hero-kulima .scene-photograph:after{background:linear-gradient(90deg,#fff3f3,#fff3f3dc 12%,#fff3f310 78%),linear-gradient(0deg,#fff3f3,transparent 55%)}
+.vodacom-theme .cinematic-hero :is(.hero-copy>p,.hero-reassurance,.scene-topline,.scene-scroll){color:#555}
+.vodacom-theme .cinematic-hero :is(.hero-copy .eyebrow,.hero-secondary){color:#333}
+.vodacom-theme .cinematic-hero .hero-copy h1 em{color:#c90000}
+.vodacom-theme .cinematic-hero .eyebrow i{background:#e60000}
+.vodacom-theme .cinematic-hero :is(.motion-control,.stage-caption){background:#fffffff0;color:#333;border-color:#ddd}
+.vodacom-theme .cinematic-hero :is(.stage-caption-icon,.stage-caption>div>span,.stage-caption>svg){color:#b90000}
+.vodacom-theme .cinematic-hero .stage-spec{background:#fff;color:#b80000;border-color:#ddd}
+.vodacom-theme .connection-card .eyebrow{color:#626262}
+.vodacom-theme :focus-visible{outline:3px solid #b80000!important;outline-offset:4px}
+.vodacom-theme :is(.product-price-row,.summary-row,.detail-price){font-variant-numeric:tabular-nums}
+.vodacom-theme .site-button:active{transform:scale(.96)}
+.lipa-application-section{padding:110px 0;background:#fff5f5}
+.business-type-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px}
+.business-type-picker button{display:flex;align-items:center;text-align:left;gap:15px;border:1px solid #d5d5d5;border-radius:10px;background:#fff;padding:25px 20px;font-size:13px;cursor:pointer}
+.business-type-picker button[aria-pressed=true]{border-color:#d40000;box-shadow:inset 0 0 0 1px #d40000;color:#c00000}
+.type-radio{margin-left:auto;width:16px;height:16px;border:1px solid #aaa;border-radius:50%;flex-shrink:0}
+[aria-pressed=true]>.type-radio{border:5px solid #d00000}
+.lipa-application-form{background:#fff;border:1px solid #e5dada;border-radius:14px;padding:40px}
+.lipa-application-form fieldset{border:0;border-bottom:1px solid #e5e5e5;padding:0 0 34px;margin:0 0 34px;min-width:0}
+.lipa-application-form legend{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;padding:0 0 25px}
+.lipa-application-form legend>span{font-size:10px;color:#bd0000;border:1px solid #eccccc;border-radius:50%;padding:9px}
+.application-fields{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.application-fields>label{display:flex;flex-direction:column;gap:10px;font-size:12px;font-weight:600}
+.application-fields input{width:100%;min-height:48px;background:#fafafa;border:1px solid #ccc;border-radius:6px;padding:12px;font-size:14px;font-weight:400}
+.application-guidance{font-size:12px!important;align-self:center}
+.application-checkbox{display:flex;align-items:flex-start;gap:13px;font-size:12px;line-height:1.8;margin-top:24px}
+.application-checkbox input{flex-shrink:0;width:19px;height:19px;margin-top:3px;accent-color:#e60000}
+.application-checkbox a{text-decoration:underline}
+.document-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:25px}
+.document-upload{display:flex;align-items:flex-start;flex-direction:column;border:1px solid #ddd;border-radius:8px;padding:22px;gap:10px;min-width:0}
+.document-upload>svg{color:#c00000}
+.document-upload strong{font-size:12px;line-height:1.6}
+.document-upload>span{font-size:10px;color:#626262}
+.document-upload input{font-size:11px;max-width:100%;margin-top:8px}
+.document-upload input::file-selector-button{border:1px solid #ddd;background:#f8f8f8;border-radius:4px;padding:9px;margin-right:8px;cursor:pointer}
+.application-submit{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-top:25px}
+.application-submit p{max-width:480px;font-size:12px}
+.application-success{padding:45px;background:#fff;border-radius:12px;overflow-wrap:anywhere}
+.application-success>svg{color:#bd0000}.application-success h3{font-size:30px;margin:20px 0}.application-success p{margin:15px 0}
+@media(max-width:1200px){.partner-header-row{width:calc(100% - 40px);gap:20px}.navigation-glass .desktop-nav{gap:13px}.navigation-glass .desktop-nav a{font-size:10px}.glass-surface__content{padding-left:17px;gap:10px}.dock-login{padding-left:10px}.billboard-caption>span{display:none}.billboard-router-wrap{width:42%;left:29%}}
+@media(max-width:1050px){.navigation-glass{flex:0 1 auto}.navigation-glass .desktop-nav{display:none}.navigation-glass .mobile-menu-button{display:flex}.glass-surface__content{padding:5px 10px}.partner-header-row{min-height:95px}.navigation-glass .nav-actions{gap:13px}.vodacom-theme .mobile-navigation{display:flex;background:#fff;border-color:#eee;color:#202020}.vodacom-theme .mobile-navigation a{border-color:#eee}.billboard-frame{height:710px;min-height:710px}.billboard-word-back{top:24%}.billboard-word-front{top:46%}.billboard-router-wrap{top:4%;height:84%}}
+@media(max-width:700px){.partner-header-row{gap:10px;width:calc(100% - 28px);min-height:86px}.partner-mema img{width:59px;height:48px}.partner-vodacom img{width:36px;height:36px}.partner-vodacom small{font-size:5px}.navigation-glass .nav-actions{gap:0}.navigation-glass .icon-button{width:36px}.dock-login{border:0;padding:0 7px}.dock-login>svg{display:none}.dock-login>span{font-size:9px}.navigation-glass .language-switch{padding:0 8px}.billboard-frame{height:690px;min-height:690px}.billboard-intro{top:20px;left:6%}.billboard-intro p{font-size:11px}.billboard-word{font-size:12.2vw;letter-spacing:-.065em}.billboard-word-back{top:22%}.billboard-word-front{top:48%}.billboard-router-wrap{top:16%;left:14%;width:72%;height:56%}.billboard-actions{left:6%;bottom:17%;gap:3px}.billboard-actions .site-button{min-width:164px;min-height:48px;font-size:11px;padding:12px 18px}.billboard-plan-link{width:164px;font-size:11px}.billboard-caption{right:6%;bottom:19%;max-width:130px;text-align:right}.billboard-caption strong{font-size:11px}.billboard-caption small{font-size:6px}.billboard-caption p{font-size:8px}.billboard-discover{left:6%;bottom:20px}.billboard-edition{right:6%;bottom:36px;font-size:6px}.vodacom-theme .site-wrap{width:calc(100% - 40px)}.business-type-picker{grid-template-columns:1fr;gap:10px}.business-type-picker button{padding:18px}.lipa-application-section{padding:65px 0}.lipa-application-form{padding:24px 18px}.application-fields,.document-upload-grid{grid-template-columns:1fr}.application-submit{flex-direction:column;align-items:stretch;gap:15px}.lipa-application-form legend{font-size:15px}.vodacom-theme .product-info>p{min-height:0}}
+@media(max-width:360px){.partner-header-row{gap:5px;width:calc(100% - 20px)}.partner-mema img{width:48px}.partner-vodacom img{width:30px}.partner-vodacom small{font-size:4px}.navigation-glass .icon-button{width:30px}.dock-login{padding-inline:5px}.billboard-caption{max-width:100px;right:5%}.billboard-actions{left:5%}}
+@media(prefers-reduced-motion:reduce){.vodacom-theme *{scroll-behavior:auto!important}.billboard-router,.billboard-word{transform:none!important}}
+@media(max-width:700px){.vodacom-theme :is(input,textarea,select){font-size:16px!important}}
+@media(max-width:1050px){.navigation-glass .dock-home{display:flex}}
+@media(max-width:360px){.partner-vodacom small{display:none}}
+
+.detail-back{margin-top:20px}
+/* Vodacom display font wins over earlier heading rules */
+.mema-site.vodacom-theme :is(h1,h2,h3){font-family:var(--font-display)}
+

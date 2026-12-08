@@ -342,13 +342,15 @@ export interface WhatsAppBuildOptions {
   customerName?: string;
   orderNumber?: string;
   locale?: "en" | "sw";
+  enquiryOnly?: boolean;
 }
 
 function cartLineLabel(line: CartLine, locale: "en" | "sw"): string {
   const name =
     locale === "sw" ? line.product.name.sw : line.product.name.en;
   const lineTotal = (line.product.priceTZS * line.qty).toLocaleString("en-US");
-  return `• ${name} ×${line.qty} — TSh ${lineTotal}`;
+  const period = line.product.billingPeriod === "month" ? (locale === "sw" ? " (mwezi wa kwanza)" : " (first month)") : "";
+  return `• ${name}${period} ×${line.qty} — TSh ${lineTotal}`;
 }
 
 /**
@@ -385,7 +387,7 @@ export function buildWhatsAppLink(
     "",
     `Subtotal: TSh ${totals.subtotalTZS.toLocaleString("en-US")}${promoLine}`,
     `Total: TSh ${totals.totalTZS.toLocaleString("en-US")}`,
-    `Payment: ${method.toUpperCase()} (${phone})`,
+    options.enquiryOnly ? `Payment: not collected; arrangements to be confirmed. Contact: ${phone}` : `Payment: ${method.toUpperCase()} (${phone})`,
     options.orderNumber ? `Order: ${options.orderNumber}` : "",
     options.customerName ? `Name: ${options.customerName}` : "",
   ]

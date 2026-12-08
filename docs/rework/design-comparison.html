@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MEMA — Visual comparison</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#edf1e7;color:#18251b;font:15px/1.6 system-ui,sans-serif}header{padding:55px max(25px,5vw) 35px;background:#14231c;color:#fff}header small{color:#c4df8c;letter-spacing:.15em}h1{font-size:clamp(32px,5vw,64px);font-weight:500;letter-spacing:-.055em;margin:10px 0}header p{max-width:730px;color:#d3dfc9}main{padding:35px max(20px,4vw)}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:25px}article{min-width:0}h2{font-size:18px;letter-spacing:-.03em}h2 span{font-size:11px;font-weight:400;border:1px solid #c0cdb3;padding:5px 9px;border-radius:20px;margin-left:9px}.frame{height:72vh;overflow:auto;border-radius:13px;border:1px solid #d2dcc8;background:#fff;box-shadow:0 10px 30px #233c1510}.frame img{display:block;width:100%}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;padding:35px 0}.notes strong{display:block;margin-bottom:8px}.notes p{font-size:13px;color:#4e6347;margin:0}.visit{display:inline-block;color:#e8f2dd;margin-top:8px}footer{padding:25px 0;font-size:12px;color:#4e6347}a:focus-visible{outline:3px solid #b6cf87;outline-offset:4px}@media(max-width:750px){.comparison,.notes{grid-template-columns:1fr}.frame{height:65vh}}
+  </style>
+</head>
+<body>
+  <header><small>MEMA / DESIGN REVIEW</small><h1>A stronger first impression.</h1><p>The previous editorial rework beside the approved cinematic hybrid. Scroll each preview independently to compare the complete pages.</p><a class="visit" href="http://localhost:3000">Explore the live website ↗</a></header>
+  <main>
+    <div class="comparison">
+      <article><h2>Before <span>Editorial rework</span></h2><div class="frame" tabindex="0" aria-label="Previous website screenshot, scroll to explore"><img src="before-home-desktop.png" alt="Previous MEMA homepage with a white split hero and red router tile"></div></article>
+      <article><h2>Now <span>Cinematic hybrid</span></h2><div class="frame" tabindex="0" aria-label="New website screenshot, scroll to explore"><img src="cinematic-home-desktop.png" alt="New MEMA homepage with an immersive dark hero, glass navigation, real router artwork and refined editorial sections"></div></article>
+    </div>
+    <div class="notes">
+      <div><strong>Composition, not decoration.</strong><p>A full-width product world replaces the boxed hero. Oversized typography gives the headline a clear focal point.</p></div>
+      <div><strong>Depth with a purpose.</strong><p>Layered hardware, signal rings, fine-pointer parallax and a glass product dock distinguish the three businesses.</p></div>
+      <div><strong>One connected identity.</strong><p>Red, lime, charcoal and real supplied photographs carry through product cards, forms and the staff workspace.</p></div>
+    </div>
+    <div class="comparison">
+      <article><h2>CRM before</h2><div class="frame" tabindex="0" aria-label="Previous CRM screenshot"><img src="before-crm-desktop.png" alt="Previous MEMA workspace with white navigation"></div></article>
+      <article><h2>CRM now</h2><div class="frame" tabindex="0" aria-label="New CRM screenshot"><img src="cinematic-crm-desktop.png" alt="Refined MEMA workspace with dark navigation, clearer hierarchy and improved surfaces"></div></article>
+    </div>
+    <footer>Screenshots are static review evidence. Use the live website to inspect animation and interaction. CRM screenshots show the disclosed read-only preview, not fabricated customer data.</footer>
+  </main>
+</body>
+</html>

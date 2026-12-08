@@ -2,22 +2,22 @@
  * MEMA canonical constants — single source of truth for contact numbers.
  *
  * Real numbers:
- *  - SHOP_WHATSAPP (sales / shop): 255763444442
- *  - MEMA_PHONE (general): +255655210316
- *  - MEMA_PHONE_ALT: +255759210314
+ *  - SHOP_WHATSAPP (sales / shop): 255753221868
+ *  - MEMA_PHONE (general): +255753221868
+ *  - MEMA_PHONE_ALT: +255753221868
  *
  * Override with NEXT_PUBLIC_MEMA_WHATSAPP env. Falls back to the real shop
  * number (never a 255700000000 placeholder) so wa.me links always work.
  */
 
 /** Real shop WhatsApp number (sales). */
-export const SHOP_WHATSAPP = "255763444442";
+export const SHOP_WHATSAPP = "255753221868";
 
 /** General MEMA line. */
-export const MEMA_PHONE = "+255655210316";
+export const MEMA_PHONE = "+255753221868";
 
 /** Alternate MEMA line. */
-export const MEMA_PHONE_ALT = "+255759210314";
+export const MEMA_PHONE_ALT = "+255753221868";
 
 /** Support email. */
 export const MEMA_SUPPORT_EMAIL = "info@mema.co.tz";
@@ -41,4 +41,4 @@ export function getShopWhatsApp(): string {
 }
 
 /** `tel:` href for the general MEMA line. */
-export const MEMA_TEL_HREF = "tel:+255655210316";
+export const MEMA_TEL_HREF = "tel:+255753221868";

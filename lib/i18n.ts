@@ -48,6 +48,7 @@ export function setLang(next: Lang): void {
   if (next !== "en" && next !== "sw") {
     throw new Error(`[i18n] setLang expects "en" | "sw", received: ${String(next)}`);
   }
+  if (typeof document !== "undefined") document.documentElement.lang = next
   try {
     window.localStorage.setItem(LANG_KEY, next);
   } catch {
@@ -77,6 +78,7 @@ export function useLang(initial: Lang = "en"): Lang {
 
   useEffect(() => {
     setLangState(getLang());
+    document.documentElement.lang = getLang();
     const onLang = (e: Event) => {
       const next = (e as CustomEvent<Lang>).detail;
       if (next === "en" || next === "sw") setLangState(next);

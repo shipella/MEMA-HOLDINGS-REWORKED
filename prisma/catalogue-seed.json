@@ -1,0 +1,444 @@
+[
+  {
+    "id": "fwa-nb216-lite",
+    "slug": "vodacom-nb216-lite-4g-cpe-router",
+    "name": {
+      "en": "Vodacom NB216 Lite 4G CPE Router",
+      "sw": "Ruta ya Vodacom NB216 Lite 4G"
+    },
+    "description": "Device only. Internet plans are sold separately. MEMA provides local setup guidance.",
+    "category": "fwa",
+    "kind": "DEVICE",
+    "billingPeriod": "once",
+    "priceTZS": 95000,
+    "image": "/media/product-nb216.webp",
+    "specs": [
+      "4G CPE Router",
+      "5,000 mAh battery",
+      "Up to 150 Mbps",
+      "Portable device",
+      "16 users"
+    ],
+    "network": "4G",
+    "speedMbps": 0,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fwa-gl738",
+    "slug": "vodacom-gl738-4g",
+    "name": {
+      "en": "Vodacom GL738 4G Router",
+      "sw": "Ruta ya Vodacom GL738 4G"
+    },
+    "description": "Device only. Internet plans are sold separately. MEMA provides local setup guidance.",
+    "category": "fwa",
+    "kind": "DEVICE",
+    "billingPeriod": "once",
+    "priceTZS": 105000,
+    "image": "/media/product-gl738.webp",
+    "specs": [
+      "4G Router",
+      "32 Users",
+      "Up to 150 Mbps"
+    ],
+    "network": "4G",
+    "speedMbps": 0,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fwa-zte-k12",
+    "slug": "zte-k12-4g-plus",
+    "name": {
+      "en": "ZTE K12 4G+ WiFi 6 Router",
+      "sw": "Ruta ya ZTE K12 4G+ WiFi 6"
+    },
+    "description": "Device only. Internet plans are sold separately. MEMA provides local setup guidance.",
+    "category": "fwa",
+    "kind": "DEVICE",
+    "billingPeriod": "once",
+    "priceTZS": 135000,
+    "image": "/media/product-k12.webp",
+    "specs": [
+      "Universal 4G+ CPE",
+      "WiFi 6 Technology",
+      "Up to 150 Mbps",
+      "32 Users",
+      "Portable design"
+    ],
+    "network": "4G",
+    "speedMbps": 0,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fwa-atel-ld571",
+    "slug": "atel-ld571-5g",
+    "name": {
+      "en": "ATEL LD571 5G Router",
+      "sw": "Ruta ya ATEL LD571 5G"
+    },
+    "description": "Device only. Internet plans are sold separately. MEMA provides local setup guidance.",
+    "category": "fwa",
+    "kind": "DEVICE",
+    "billingPeriod": "once",
+    "priceTZS": 343000,
+    "image": "/media/product-ld571.webp",
+    "specs": [
+      "5G Network",
+      "High speed",
+      "Dual Band",
+      "32 Users",
+      "WiFi 6"
+    ],
+    "network": "5G",
+    "speedMbps": 0,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fwa-nokia-fastmile",
+    "slug": "nokia-fastmile-5g",
+    "name": {
+      "en": "Nokia 5G FastMile Router",
+      "sw": "Ruta ya Nokia 5G FastMile"
+    },
+    "description": "Device only. Internet plans are sold separately. MEMA provides local setup guidance.",
+    "category": "fwa",
+    "kind": "DEVICE",
+    "billingPeriod": "once",
+    "priceTZS": 450000,
+    "image": "/media/product-nokia.webp",
+    "specs": [
+      "5G Router",
+      "Touch screen",
+      "Up to 600 Mbps",
+      "256 Users",
+      "Universal"
+    ],
+    "network": "5G",
+    "speedMbps": 0,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fwa-zte-mc888",
+    "slug": "zte-mc888-5g-flagship",
+    "name": {
+      "en": "ZTE MC888 5G Flagship Router",
+      "sw": "Ruta ya ZTE MC888 5G Flagship"
+    },
+    "description": "Device only. Internet plans are sold separately. MEMA provides local setup guidance.",
+    "category": "fwa",
+    "kind": "DEVICE",
+    "billingPeriod": "once",
+    "priceTZS": 550000,
+    "image": "/media/product-mc888.webp",
+    "specs": [
+      "5G Router",
+      "High speed",
+      "Up to 3,600 Mbps",
+      "64 Users",
+      "WiFi 6"
+    ],
+    "network": "5G",
+    "speedMbps": 0,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-4g-special-znz",
+    "slug": "4g-special-znz-10mbps",
+    "name": {
+      "en": "4G Special (ZNZ) — 10 Mbps",
+      "sw": "4G Maalum (ZNZ) — 10 Mbps"
+    },
+    "description": "Monthly 4G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 70000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "4G",
+    "speedMbps": 10,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-4g-premium",
+    "slug": "4g-premium-20mbps",
+    "name": {
+      "en": "4G Premium — 20 Mbps",
+      "sw": "4G Premium — 20 Mbps"
+    },
+    "description": "Monthly 4G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 115000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "4G",
+    "speedMbps": 20,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-5g-basic",
+    "slug": "5g-basic-30mbps",
+    "name": {
+      "en": "5G Basic — 30 Mbps",
+      "sw": "5G Basic — 30 Mbps"
+    },
+    "description": "Monthly 5G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 120000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "5G",
+    "speedMbps": 30,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-5g-standard",
+    "slug": "5g-standard-50mbps",
+    "name": {
+      "en": "5G Standard — 50 Mbps",
+      "sw": "5G Standard — 50 Mbps"
+    },
+    "description": "Monthly 5G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 150000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "5G",
+    "speedMbps": 50,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-5g-premium",
+    "slug": "5g-premium-100mbps",
+    "name": {
+      "en": "5G Premium — 100 Mbps",
+      "sw": "5G Premium — 100 Mbps"
+    },
+    "description": "Monthly 5G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 250000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "5G",
+    "speedMbps": 100,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-5g-pro",
+    "slug": "5g-pro-200mbps",
+    "name": {
+      "en": "5G Pro — 200 Mbps",
+      "sw": "5G Pro — 200 Mbps"
+    },
+    "description": "Monthly 5G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 400000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "5G",
+    "speedMbps": 200,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "pkg-5g-ultimate",
+    "slug": "5g-ultimate-350mbps",
+    "name": {
+      "en": "5G Ultimate — 350 Mbps",
+      "sw": "5G Ultimate — 350 Mbps"
+    },
+    "description": "Monthly 5G plan. Unlimited data. Coverage and activation require confirmation.",
+    "category": "fwa",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 600000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Unlimited data",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "5G",
+    "speedMbps": 350,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fibre-vf30",
+    "slug": "vodafibre-vf30",
+    "name": {
+      "en": "VF30 — 30 Mbps Essential",
+      "sw": "VF30 — 30 Mbps Muhimu"
+    },
+    "description": "Monthly VodaFibre plan. Coverage and installation are confirmed for your address.",
+    "category": "fibre",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 55000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Home fibre connection",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "FIBRE",
+    "speedMbps": 30,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fibre-vf50",
+    "slug": "vodafibre-vf50",
+    "name": {
+      "en": "VF50 — 50 Mbps Essential",
+      "sw": "VF50 — 50 Mbps Muhimu"
+    },
+    "description": "Monthly VodaFibre plan. Coverage and installation are confirmed for your address.",
+    "category": "fibre",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 70000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Home fibre connection",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "FIBRE",
+    "speedMbps": 50,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fibre-vf75",
+    "slug": "vodafibre-vf75",
+    "name": {
+      "en": "VF75 — 75 Mbps Family",
+      "sw": "VF75 — 75 Mbps Familia"
+    },
+    "description": "Monthly VodaFibre plan. Coverage and installation are confirmed for your address.",
+    "category": "fibre",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 100000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Home fibre connection",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "FIBRE",
+    "speedMbps": 75,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fibre-vf100",
+    "slug": "vodafibre-vf100",
+    "name": {
+      "en": "VF100 — 100 Mbps Family",
+      "sw": "VF100 — 100 Mbps Familia"
+    },
+    "description": "Monthly VodaFibre plan. Coverage and installation are confirmed for your address.",
+    "category": "fibre",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 130000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Home fibre connection",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "FIBRE",
+    "speedMbps": 100,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  },
+  {
+    "id": "fibre-vf200",
+    "slug": "vodafibre-vf200",
+    "name": {
+      "en": "VF200 — 200 Mbps Premium",
+      "sw": "VF200 — 200 Mbps Premium"
+    },
+    "description": "Monthly VodaFibre plan. Coverage and installation are confirmed for your address.",
+    "category": "fibre",
+    "kind": "PLAN",
+    "billingPeriod": "month",
+    "priceTZS": 240000,
+    "image": "/media/vodacom-partner.webp",
+    "specs": [
+      "Home fibre connection",
+      "Monthly package",
+      "Subject to coverage confirmation"
+    ],
+    "network": "FIBRE",
+    "speedMbps": 200,
+    "stock": null,
+    "inStock": true,
+    "published": true
+  }
+]

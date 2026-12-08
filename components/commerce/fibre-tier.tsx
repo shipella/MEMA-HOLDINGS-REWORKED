@@ -82,7 +82,7 @@ export interface FibreTierCardProps {
  * Family is the featured (red) tier.
  */
 export function FibreTierCard({ tier, lang = "en", index = 0 }: FibreTierCardProps) {
-  if (!tier || typeof tier.id !== "string" || tier.id === "") {
+  if (!tier || typeof tier.id !== "string" || !tier.id.length) {
     throw new Error("[FibreTierCard] tier with a non-empty id is required")
   }
   if (!Number.isFinite(tier.priceTZS) || tier.priceTZS < 0) {

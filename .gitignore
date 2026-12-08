@@ -71,3 +71,21 @@ cookies.txt
 /m3u_PLAYLIST/
 android/app/src/main/assets/public/
 !gradle/wrapper/gradle-wrapper.jar
+
+# Private local captures
+/storage/
+*_body.bin
+body.bin
+*headers.txt
+_NUL
+query
+*.db
+*.sqlite
+*.sqlite3
+
+# React rework templates and local design-check browser profiles
+!.env.cpanel.example
+/.taste-skill/*
+!/.taste-skill/waivers.json
+/playwright-report/
+/private-uploads/

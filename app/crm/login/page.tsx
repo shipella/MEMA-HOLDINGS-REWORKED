@@ -1,206 +1,142 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { ArrowUpRight, ArrowLeft, Eye, EyeOff, LockKeyhole } from "lucide-react"
 
-const VODACOM_RED = "#E40000"
+type Step = "password" | "setup" | "verify" | "recover" | "recovery-codes"
+const titles = {
+  password: <>A new day.<br />Let&apos;s get to work.</>,
+  setup: "Set up your authenticator",
+  verify: "Verify your sign-in",
+  recover: "Use a recovery code",
+  "recovery-codes": "Save your recovery codes",
+}
+const prompts = {
+  password: "Sign in with your staff account.",
+  setup: "Enter the one-time setup code from your MEMA administrator.",
+  verify: "Enter the six-digit code from your authenticator app.",
+  recover: "Enter one of the recovery codes you saved when you enrolled.",
+  "recovery-codes": "Keep these codes somewhere private, separate from your authenticator. Each code works once and this is the only time they’re shown.",
+}
 
-export default function CrmLoginPage() {
+export default function Login() {
   const router = useRouter()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [step, setStep] = useState<Step>("password")
   const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [show, setShow] = useState(false)
+  const [enrollment, setEnrollment] = useState<{ qr: string; secret: string }>()
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
+  const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.user) router.replace("/crm")
-      })
-      .catch(() => {})
-  }, [router])
+    if (step !== "password") heading.current?.focus()
+  }, [step])
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  function goTo(step: Step) {
     setError("")
-    setLoading(true)
+    setStep(step)
+  }
+
+  function openWorkspace() {
+    router.push("/crm")
+    router.refresh()
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError("")
+    setBusy(true)
+    const fields = Object.fromEntries(new FormData(event.currentTarget))
+    const body = step === "password" ? fields : { ...fields, step }
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+      const response = await fetch(step === "password" ? "/api/auth/login" : "/api/auth/mfa", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       })
-      const data = await res.json()
-      if (!res.ok) {
-        // Generic error — server returns generic message (rate-limited 5/min, CSRF session guarded).
-        setError(data.error ?? "Invalid email or password")
-        return
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || "Could not sign in")
+      if (result.next === "setup") {
+        goTo("setup")
+      } else if (result.next === "verify") {
+        if (result.qr && result.secret) setEnrollment({ qr: result.qr, secret: result.secret })
+        goTo("verify")
+      } else if (result.recoveryCodes) {
+        setEnrollment(undefined)
+        setRecoveryCodes(result.recoveryCodes)
+        goTo("recovery-codes")
+      } else {
+        openWorkspace()
       }
-      router.push("/crm")
-      router.refresh()
-    } catch {
-      setError("Something went wrong. Please try again.")
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Connection unavailable. Please try again.")
     } finally {
-      setLoading(false)
+      setBusy(false)
     }
   }
 
+  const codeLabel = step === "setup" ? "Setup code" : step === "recover" ? "Recovery code" : "Authenticator code"
   return (
-    <div
-      className="relative flex min-h-screen items-center justify-center px-4 py-10"
-      style={{
-        backgroundColor: "#F5F5F5",
-        backgroundImage:
-          "radial-gradient(600px 320px at 15% 10%, rgba(228,0,0,0.12), transparent 70%), radial-gradient(700px 380px at 85% 90%, rgba(228,0,0,0.10), transparent 70%), radial-gradient(500px 300px at 85% 10%, rgba(228,0,0,0.06), transparent 70%)",
-      }}
-    >
-      {/* top red accent line */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-1"
-        style={{ backgroundColor: VODACOM_RED }}
-      />
-      <div className="relative z-10 w-full" style={{ maxWidth: 400 }}>
-        <div
-          className="overflow-hidden bg-white"
-          style={{
-            borderRadius: 18,
-            boxShadow: "0 18px 48px rgba(0,0,0,0.12)",
-            border: "1px solid #EDEDED",
-          }}
-        >
-          {/* red header */}
-          <div
-            className="px-6 pb-5 pt-6 text-center"
-            style={{ backgroundColor: VODACOM_RED }}
-          >
-            <div className="mx-auto flex justify-center">
-              <span
-                className="inline-flex items-center bg-white px-4 py-2"
-                style={{ borderRadius: 999 }}
-              >
-                <img
-                  src="/assets/img/mema-logo.png"
-                  alt="MEMA logo"
-                  className="h-9 w-auto"
-                />
-              </span>
-            </div>
-            <div className="mt-3 flex justify-center">
-              <span
-                className="inline-flex items-center px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-white"
-                style={{
-                  border: "1px solid rgba(255,255,255,0.6)",
-                  borderRadius: 999,
-                }}
-              >
-                Vodacom Partner
-              </span>
-            </div>
-            <h1 className="mt-3 text-xl font-semibold text-white">MEMA CRM</h1>
-            <p className="mt-1 text-sm text-white/85">Sign in to continue</p>
-          </div>
-
-          {/* form body */}
-          <div className="px-6 py-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div
-                  role="alert"
-                  className="px-3 py-2 text-sm"
-                  style={{
-                    backgroundColor: "#FDECEC",
-                    color: "#B42318",
-                    border: "1px solid #F5C6C2",
-                    borderRadius: 10,
-                  }}
-                >
-                  {error}
-                </div>
-              )}
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-neutral-800"
-                >
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#E40000] focus:ring-2 focus:ring-[#E40000]/20"
-                  style={{ borderRadius: 10, height: 44 }}
-                  placeholder="admin@mema.co.tz"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-              <div>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-medium text-neutral-800"
-                  >
-                    Password
-                  </label>
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs font-medium hover:underline"
-                    style={{ color: VODACOM_RED }}
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#E40000] focus:ring-2 focus:ring-[#E40000]/20"
-                  style={{ borderRadius: 10, height: 44 }}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full text-sm font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
-                style={{
-                  backgroundColor: VODACOM_RED,
-                  height: 48,
-                  borderRadius: 999,
-                }}
-              >
-                {loading ? "Signing in…" : "Sign in"}
-              </button>
-            </form>
-            <p className="mt-4 text-center text-sm text-neutral-600">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/register"
-                className="font-medium hover:underline"
-                style={{ color: VODACOM_RED }}
-              >
-                Register
-              </Link>
-            </p>
-            <p className="mt-3 text-center text-sm text-neutral-500">
-              <Link href="/" className="underline hover:text-neutral-800">
-                Back to website
-              </Link>
-            </p>
-            <p className="mt-4 text-center text-[11px] leading-relaxed text-neutral-400">
-              MEMA is an independent Vodacom Partner. Not Vodacom Group.
-            </p>
-          </div>
+    <main className="crm-login">
+      <div className="crm-login-story">
+        <Link href="/" className="login-brand"><img src="/media/mema-logo-white.png" alt="MEMA Holdings" width="110" height="80" /></Link>
+        <div>
+          <span className="crm-overline">THE MEMA WORKSPACE</span>
+          <h1>Good connections.<br />Great teamwork.</h1>
+          <p>Your people, pipeline and everyday progress.<br />One connected place to make it happen.</p>
+          <div className="login-portfolios"><span>01 &nbsp; M2M & Internet</span><span>02 &nbsp; Lipa Kwa Simu</span><span>03 &nbsp; M-Kulima</span></div>
         </div>
+        <small>Built for the people moving MEMA forward.</small>
       </div>
-    </div>
+      <div className="crm-login-form">
+        <Link href="/" className="login-back"><ArrowLeft size={15} />Back to website</Link>
+        <div className="login-form-inner">
+          <span className="login-lock"><LockKeyhole size={22} /></span>
+          <span className="crm-overline">{step === "password" ? "WELCOME BACK" : "ACCOUNT SECURITY"}</span>
+          <h2 tabIndex={-1} ref={heading}>{titles[step]}</h2>
+          <p>{prompts[step]}</p>
+          {step === "verify" && enrollment && (
+            <div className="login-enrollment">
+              <p>Scan this QR code in your authenticator app, then enter the code it generates.</p>
+              <img src={enrollment.qr} alt="QR code for MEMA CRM authenticator setup" width="180" height="180" />
+              <details><summary>Enter the key manually</summary><code>{enrollment.secret}</code><p>Use a time-based account named MEMA CRM.</p></details>
+            </div>
+          )}
+          {step === "recovery-codes" ? (
+            <div className="login-recovery">
+              <ul aria-label="Recovery codes">{recoveryCodes.map(code => <li key={code}><code>{code}</code></li>)}</ul>
+              <button type="button" className="crm-button" onClick={openWorkspace}>Continue to workspace<ArrowUpRight size={18} /></button>
+            </div>
+          ) : (
+            <form key={step} onSubmit={submit}>
+              {step === "password" ? <>
+                <label>Work email<input name="email" type="email" autoComplete="username" placeholder="you@mema.co.tz" required maxLength={190} /></label>
+                <label>Password<span className="password-field">
+                  <input name="password" type={show ? "text" : "password"} autoComplete="current-password" required maxLength={256} />
+                  <button type="button" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+                </span></label>
+              </> : (
+                <label>{codeLabel}<input name="code" type="text" autoCapitalize="none" spellCheck={false}
+                  inputMode={step === "verify" ? "numeric" : "text"}
+                  autoComplete={step === "verify" ? "one-time-code" : "off"}
+                  pattern={step === "verify" ? "[0-9]{6}" : undefined}
+                  maxLength={step === "verify" ? 6 : 64} required
+                /></label>
+              )}
+              {error && <p role="alert" className="crm-error">{error}</p>}
+              <button className="crm-button" disabled={busy}>{busy ? "Checking…" : step === "password" ? "Sign in to workspace" : "Verify code"}<ArrowUpRight size={18} /></button>
+            </form>
+          )}
+          <div className="login-mfa-actions">
+            {step === "verify" && !enrollment && <button type="button" className="preview-link" disabled={busy} onClick={() => goTo("recover")}>Use a recovery code</button>}
+            {step === "recover" && <button type="button" className="preview-link" disabled={busy} onClick={() => goTo("verify")}>Use an authenticator code</button>}
+            {step !== "password" && step !== "recovery-codes" && <button type="button" className="preview-link" disabled={busy} onClick={() => { setEnrollment(undefined); goTo("password") }}>Back to sign-in</button>}
+          </div>
+          {step === "password" && <p className="login-help">Need access or a password reset? Contact your MEMA administrator. Staff accounts are not publicly registered.</p>}
+        </div>
+        <small className="login-legal">MEMA Holdings Ltd · Authorized staff only.</small>
+      </div>
+    </main>
   )
 }

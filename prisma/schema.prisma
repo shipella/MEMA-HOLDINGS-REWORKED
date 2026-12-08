@@ -1,11 +1,11 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.0.x", "debian-openssl-1.1.x"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -14,6 +14,12 @@ model User {
   password  String
   name      String
   photoUrl  String?   @map("photo_url")
+  active    Boolean   @default(true)
+  access    Json?
+  sessionVersion Int @default(0)
+  inviteDigest String? @unique @db.Char(64)
+  inviteExpires DateTime?
+  profilePhoto ProfilePhoto?
   role      Role      @relation(fields: [roleId], references: [id])
   roleId    Int       @map("role_id")
   createdAt DateTime  @default(now()) @map("created_at")
@@ -26,8 +32,33 @@ model User {
   casesUploaded  Case[]           @relation("CaseUploadedBy")
   targets        Target[]
   orders         Order[]
+  crmMfa         CrmMfa?
 
   @@map("users")
+}
+
+model CrmMfa {
+  userId       Int       @id
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret       String
+  generation   String    @db.Char(36)
+  setupDigest  String?   @db.Char(64)
+  setupExpires DateTime?
+  enabled      Boolean   @default(false)
+  autoEnroll   Boolean   @default(false)
+  lastCounter  Int       @default(0)
+  revision     Int       @default(0)
+  recovery     Json
+
+  @@map("crm_mfa")
+}
+
+model ProfilePhoto {
+  userId Int @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content Bytes @db.MediumBlob
+
+  @@map("crm_profile_photos")
 }
 
 model Role {
@@ -50,7 +81,7 @@ model Opportunity {
   farmerType      String? @map("farmer_type")
   cropType        String? @map("crop_type")
   estimatedVolume String? @map("estimated_volume")
-  farmLocation    String? @map("farm_location")
+  farmLocation    String? @db.VarChar(500) @map("farm_location")
 
   status      OpportunityStatus @default(NEW)
   owner       User?             @relation(fields: [ownerId], references: [id])
@@ -68,11 +99,15 @@ model Lead {
   name              String
   phone             String
   planType          String   @map("plan_type")
-  packageSelected   String?  @map("package_selected")
-  location          String?
-  gpsLocation       String?  @map("gps_location")
-  signedContract    String?  @map("signed_contract")
+  packageSelected   String?  @db.VarChar(200) @map("package_selected")
+  location          String?  @db.VarChar(500)
+  gpsLocation       String?  @db.VarChar(200) @map("gps_location")
+  signedContract    String?  @db.LongText @map("signed_contract")
   contractMimeType  String?  @map("contract_mime_type")
+  email             String?
+  emailSentAt       DateTime?
+  emailAttempts     Int        @default(0)
+  lastEmailError    String?    @db.VarChar(500)
   status            LeadStatus @default(NEW)
   
   opportunity      Opportunity? @relation(fields: [opportunityId], references: [id])
@@ -93,7 +128,7 @@ model Lead {
 
 model Credit {
   id          Int      @id @default(autoincrement())
-  amount      Float
+  amount      Decimal  @db.Decimal(18, 2)
   paymentRef  String?  @map("payment_ref")
   paymentMethod String? @map("payment_method")
   description String?
@@ -117,7 +152,7 @@ model Invoice {
   gpsLocation     String?    @map("gps_location")
   requestedPlan   String     @map("requested_plan")
   surveyType      SurveyType @map("survey_type")
-  amount          Float
+  amount          Decimal @db.Decimal(18, 2)
   status          InvoiceStatus @default(PENDING)
   pdfUrl          String?    @map("pdf_url")
   
@@ -169,14 +204,22 @@ model Target {
   
   month       Int
   year        Int
-  target      Float
-  achieved    Float    @default(0)
+  category    TargetCategory @default(LEGACY)
+  target      Decimal  @db.Decimal(18, 2)
+  achieved    Decimal  @default(0) @db.Decimal(18, 2)
   
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  @@unique([userId, month, year])
+  @@unique([userId, month, year, category])
   @@map("targets")
+}
+
+enum TargetCategory {
+  LEGACY
+  PACKAGES
+  ROUTERS
+  SME
 }
 
 model KnowledgeBase {
@@ -187,6 +230,7 @@ model KnowledgeBase {
   fileUrl     String?  @map("file_url")
   fileMimeType String? @map("file_mime_type")
   fileName    String?  @map("file_name")
+  storageKey  String? @map("storage_key")
   
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -198,7 +242,7 @@ model Package {
   id          Int       @id @default(autoincrement())
   name        String
   description String?
-  price       Float
+  price       Decimal   @db.Decimal(18, 2)
   speed       String?
   data        String?
   validity    String?
@@ -235,9 +279,9 @@ model Order {
   customerName    String      @map("customer_name")
   customerEmail   String      @map("customer_email")
   customerPhone   String      @map("customer_phone")
-  totalAmount     Float       @map("total_amount")
+  totalAmount     Decimal     @db.Decimal(18, 2) @map("total_amount")
   status          OrderStatus @default(PENDING)
-  notes           String?
+  notes           String?     @db.Text
   
   user            User?       @relation(fields: [userId], references: [id])
   userId          Int?        @map("user_id")
@@ -246,18 +290,118 @@ model Order {
   updatedAt       DateTime    @updatedAt @map("updated_at")
 
   items           OrderItem[]
+  salesInvoice    SalesInvoice?
 
   @@map("orders")
+}
+
+model CatalogueEntry {
+  id            String   @id @default(uuid()) @db.VarChar(100)
+  slug          String   @unique @db.VarChar(140)
+  nameEn        String   @db.VarChar(180)
+  nameSw        String   @default("") @db.VarChar(180)
+  description   String   @db.Text
+  category      String   @db.VarChar(20)
+  kind          String   @db.VarChar(20)
+  billingPeriod String   @db.VarChar(20)
+  price         Decimal  @db.Decimal(18, 2)
+  imageUrl      String   @db.VarChar(300)
+  specs         Json
+  network       String   @db.VarChar(20)
+  speedMbps     Int      @default(0)
+  stock         Int?
+  inStock       Boolean  @default(true)
+  availabilityOverride CatalogueAvailability?
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([published, kind])
+  @@map("catalogue_entries")
+}
+
+enum CatalogueAvailability {
+  OUT_OF_STOCK
+  UNAVAILABLE
+}
+
+model SalesInvoice {
+  id              String   @id @default(uuid())
+  number          String   @unique
+  order           Order?   @relation(fields: [orderId], references: [id])
+  orderId         Int?     @unique
+  customerName    String   @db.VarChar(200)
+  customerPhone   String
+  customerEmail   String   @default("")
+  customerAddress String   @default("") @db.Text
+  issuer          Json
+  lines           Json
+  subtotal        Decimal  @db.Decimal(18, 2)
+  discount        Decimal  @default(0) @db.Decimal(18, 2)
+  total           Decimal  @db.Decimal(18, 2)
+  paid            Decimal  @default(0) @db.Decimal(18, 2)
+  version         Int      @default(0)
+  status          String   @default("ISSUED")
+  due             String   @default("On receipt")
+  notes           String   @default("") @db.Text
+  createdBy       Int
+  createdAt       DateTime @default(now())
+  payments        SalePayment[]
+  @@index([createdBy, createdAt])
+  @@map("sales_invoices")
+}
+
+model SalePayment {
+  id          String       @id @default(uuid())
+  invoice     SalesInvoice @relation(fields: [invoiceId], references: [id])
+  invoiceId   String
+  amount      Decimal      @db.Decimal(18, 2)
+  reference   String       @unique
+  method      String
+  recordedBy  Int
+  createdAt   DateTime     @default(now())
+  @@map("sale_payments")
+}
+
+model LipaApplication {
+  id           String   @id @default(uuid())
+  businessType String
+  businessName String   @db.VarChar(200)
+  phone        String
+  details      Json
+  status       String   @default("NEW")
+  reviewNote   String   @default("") @db.Text
+  reviewedBy   Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  documents    MediaAsset[]
+  @@index([status, createdAt])
+  @@map("lipa_applications")
+}
+
+model MediaAsset {
+  id            String           @id @default(uuid())
+  storageKey    String           @unique
+  originalName  String
+  mime          String
+  bytes         Int
+  publicImage   Boolean          @default(false)
+  documentType  String?
+  application   LipaApplication? @relation(fields: [applicationId], references: [id])
+  applicationId String?
+  createdAt     DateTime         @default(now())
+  @@map("media_assets")
 }
 
 model OrderItem {
   id          Int       @id @default(autoincrement())
   order       Order     @relation(fields: [orderId], references: [id])
   orderId     Int       @map("order_id")
-  package     Package   @relation(fields: [packageId], references: [id])
-  packageId   Int       @map("package_id")
+  package     Package?  @relation(fields: [packageId], references: [id])
+  packageId   Int?      @map("package_id")
+  productSku  String    @map("product_sku")
+  productName String    @map("product_name")
   quantity    Int       @default(1)
-  price       Float
+  price       Decimal   @db.Decimal(18, 2)
   
   createdAt   DateTime  @default(now()) @map("created_at")
 

@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test"
+import { catalogueSeed } from "../lib/commerce/contracts"
+
+test("paused devices and plans stay visible with different disabled sales labels", async ({ page }) => {
+  const device = catalogueSeed.find(entry => entry.kind === "DEVICE")!
+  const plan = catalogueSeed.find(entry => entry.kind === "PLAN" && entry.network === "4G")!
+  await page.route("**/api/catalogue", route => route.fulfill({ json: {
+    products: [
+      { ...device, stock: 3, inStock: false, availabilityOverride: "OUT_OF_STOCK" },
+      { ...plan, inStock: false, availabilityOverride: "UNAVAILABLE" },
+    ],
+  } }))
+  await page.goto("/products")
+  await expect(page.getByRole("button", { name: /^Out of stock —/ })).toBeDisabled()
+  await expect(page.locator(".shop-card .product-badge")).toHaveText("Out of stock")
+  await page.goto("/packages")
+  await expect(page.getByRole("button", { name: /^Unavailable —/ })).toBeDisabled()
+})
+import { mkdir } from "node:fs/promises"
+test("X25 is a hero-only showcase with partner logos and CRM access",async({page})=>{
+  await page.goto("/")
+  const hero=page.getByTestId("home-showcase")
+  await expect(hero).toBeVisible()
+  await expect(hero.getByRole("img",{name:/Hi-Vodacom X25 Max/})).toBeVisible()
+  await expect(hero.getByRole("button",{name:/Add/})).toHaveCount(0)
+  await expect(hero.getByRole("link",{name:"Explore devices"})).toHaveAttribute("href","/products")
+  await expect(page.locator(".partner-mema img")).toHaveAttribute("alt","MEMA")
+  await expect(page.locator(".partner-vodacom img")).toHaveAttribute("alt","Vodacom")
+  await expect(page.locator(".navigation-glass")).toBeVisible()
+  await expect(page.locator(".dock-login")).toHaveAttribute("href","/crm/login")
+  await expect(page.locator(".shop-card").filter({hasText:/X25/i})).toHaveCount(0)
+})
+test("monthly plan and device coexist in the persistent cart",async({page})=>{
+  await page.goto("/packages")
+  const plan=page.locator(".plan-card").first()
+  await expect(plan).toBeVisible()
+  await plan.getByRole("button",{name:/Add to cart — /}).click()
+  await page.goto("/products")
+  await page.getByRole("button",{name:"Add to cart — Vodacom GL738 4G Router",exact:true}).click()
+  await page.goto("/cart")
+  await expect(page.locator(".bag-items article")).toHaveCount(2)
+  await expect(page.locator(".bag-items")).toContainText("/ month")
+  await expect(page.locator(".bag-summary")).toContainText("no recurring payment")
+  await page.reload()
+  await expect(page.locator(".bag-items article")).toHaveCount(2)
+})
+test("catalogue fetch failure exposes a recoverable error, not stale products",async({page})=>{
+  await page.route("**/api/catalogue",route=>route.fulfill({status:503,json:{error:"Database unavailable"}}))
+  await page.goto("/products")
+  await expect(page.getByRole("alert").filter({hasText:"Catalogue unavailable"})).toBeVisible()
+  await expect(page.getByRole("button",{name:"Retry",exact:true})).toBeVisible()
+  await expect(page.locator(".shop-card")).toHaveCount(0)
+})
+test("Lipa switches required documents and company bank fields",async({page})=>{
+  await page.goto("/lipa")
+  await expect(page.getByLabel(/I confirm that no M-Pesa/)).toBeVisible()
+  await expect(page.getByLabel("Front photograph of the business",{exact:false})).toHaveAttribute("required","")
+  await page.getByRole("button",{name:"Registered company",exact:true}).click()
+  await expect(page.getByLabel("Bank name",{exact:true})).toBeVisible()
+  await expect(page.getByLabel(/Full memorandum/)).toHaveAttribute("required","")
+  await expect(page.getByLabel(/Completed customer web form/)).toHaveAttribute("required","")
+  await expect(page.getByLabel(/SPOC form/)).not.toHaveAttribute("required")
+  await page.getByRole("button",{name:"NGO / church / institute",exact:true}).click()
+  await expect(page.getByLabel("Bank name",{exact:true})).toHaveCount(0)
+  await expect(page.getByLabel(/Constitution/)).toHaveAttribute("required","")
+  await expect(page.getByLabel(/Please send an agent/)).toBeVisible()
+})
+test("showcase is visible without JavaScript and with reduced motion",async({browser,page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/")
+  await expect(page.locator(".billboard-router")).toBeVisible()
+  const context=await browser.newContext({javaScriptEnabled:false})
+  const nojs=await context.newPage()
+  await nojs.goto("/")
+  await expect(nojs.getByRole("heading",{level:1})).toHaveAccessibleName("Your world. Better connected.")
+  await expect(nojs.locator(".billboard-router")).toBeVisible()
+  await nojs.goto("/lipa")
+  await expect(nojs.locator(".lipa-application-form")).toHaveAttribute("method","post")
+  await expect(nojs.getByText(/Enable JavaScript to complete this application/)).toBeVisible()
+  await context.close()
+})
+test("capture the red/white public design for review",async({page})=>{
+  await mkdir("docs/rework/vodacom",{recursive:true})
+  await page.emulateMedia({reducedMotion:"reduce"})
+  await page.goto("/")
+  await page.screenshot({path:"docs/rework/vodacom/home-desktop.png"})
+  await page.setViewportSize({width:390,height:844})
+  await page.screenshot({path:"docs/rework/vodacom/home-mobile.png"})
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto("/about")
+  await page.screenshot({path:"docs/rework/vodacom/about-desktop.png"})
+  await page.goto("/lipa")
+  await page.getByRole("button",{name:"Registered company",exact:true}).click()
+  await page.locator(".lipa-application-section").scrollIntoViewIfNeeded()
+  await page.screenshot({path:"docs/rework/vodacom/lipa-application.png"})
+})

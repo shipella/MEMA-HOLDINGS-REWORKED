@@ -1,224 +1,157 @@
 "use client"
-
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { cn } from "@/lib/utils"
-import { useState, useEffect } from "react"
-import {
-  LayoutDashboard,
-  Target,
-  Users,
-  CreditCard,
-  FileText,
-  BarChart3,
-  BookOpen,
-  AlertCircle,
-  Briefcase,
-  TrendingUp,
-  MessageCircle,
-  Bot,
-  Settings,
-  LogOut,
-  Globe,
-  Bell,
-  Search,
-  Menu,
-  X,
-  ChevronDown,
-  User,
-} from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { LayoutDashboard, Target, Users, CreditCard, FileText, BarChart3, BookOpen, LifeBuoy, Briefcase, TrendingUp, Settings, LogOut, ArrowUpRight, PanelLeft, Bell, Package, ChevronRight, X, Sprout } from "lucide-react"
+import { isAdmin, moduleForPath, type CrmModule } from "@/lib/crm/access"
 
-const navItems = [
-  { label: "Dashboard", href: "/crm", icon: LayoutDashboard },
-  { label: "Opportunities", href: "/crm/opportunities", icon: Target },
-  { label: "Leads", href: "/crm/leads", icon: Users },
-  { label: "Credit", href: "/crm/credit", icon: CreditCard },
-  { label: "Invoice", href: "/crm/invoice", icon: FileText },
-  { label: "Reports", href: "/crm/reports", icon: BarChart3 },
-  { label: "Knowledge Base", href: "/crm/knowledge", icon: BookOpen },
-  { label: "Cases", href: "/crm/cases", icon: AlertCircle },
-  { label: "Accounts", href: "/crm/accounts", icon: Briefcase },
-  { label: "Targets", href: "/crm/targets", icon: TrendingUp },
-  { label: "WhatsApp", href: "/crm/whatsapp", icon: MessageCircle },
-  { label: "AI Assistant", href: "/crm/ai-assistant", icon: Bot },
+const sections = [
+  { label: "Workspace", items: [["Overview", "/crm", LayoutDashboard], ["Opportunities", "/crm/opportunities", Target], ["Leads & customers", "/crm/leads", Users]] },
+  { label: "Commerce", items: [["Catalogue", "/crm/catalogue", BookOpen], ["Orders", "/crm/orders", Briefcase], ["Sales", "/crm/sales", CreditCard], ["Commercial invoices", "/crm/sales-invoices", FileText], ["Lipa applications", "/crm/lipa", Users]] },
+  { label: "Business", items: [["Credit ledger", "/crm/credit", CreditCard], ["Survey invoices", "/crm/invoice", FileText], ["V-Accounts", "/crm/accounts", Briefcase], ["M-Kulima enquiries", "/crm/mkulima", Sprout], ["Targets", "/crm/targets", TrendingUp], ["Reports", "/crm/reports", BarChart3]] },
+  { label: "Resources", items: [["Support cases", "/crm/cases", LifeBuoy], ["Knowledge base", "/crm/knowledge", BookOpen], ["Staff accounts", "/crm/staff", Users], ["Settings", "/crm/settings", Settings]] },
 ]
 
-type CrmNavProps = {
-  user: { id: number; email: string; name?: string; role?: string }
+type Notice = { title: string; detail: string; href: string }
+type User = { id: number; email: string; name?: string; role?: string; photoUrl?: string | null; modules?: CrmModule[] }
+
+function Avatar({ user, initials, large = false }: { user: User; initials: string; large?: boolean }) {
+  return <span className={`crm-avatar${large ? " crm-avatar-lg" : ""}`} aria-hidden="true">
+    {user.photoUrl ? <img src={user.photoUrl} alt="" /> : initials}
+  </span>
 }
 
-export default function CrmNav({ user }: CrmNavProps) {
-  const pathname = usePathname()
-  const router = useRouter()
-  const [isMobileOpen, setIsMobileOpen] = useState(false)
-  const [isProfileOpen, setIsProfileOpen] = useState(false)
+export default function CrmNav({ user, preview = false }: { user: User; preview?: boolean }) {
+  const path = usePathname(), router = useRouter()
+  const [open, setOpen] = useState(false)           // mobile off-canvas
+  const [collapsed, setCollapsed] = useState(false) // desktop icon rail
+  const [narrow, setNarrow] = useState(false)
+  const [menu, setMenu] = useState<"bell" | "profile" | null>(null)
+  const [notices, setNotices] = useState<Notice[]>([])
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const bellRef = useRef<HTMLDivElement>(null)
+  const profileRef = useRef<HTMLDivElement>(null)
+  const bellButtonRef = useRef<HTMLButtonElement>(null)
+  const profileButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => { setOpen(false); setMenu(null) }, [path])
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 950px)")
+    const update = () => setNarrow(mq.matches)
+    update(); mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      if (menu) { const r = menu === "bell" ? bellButtonRef : profileButtonRef; setMenu(null); r.current?.focus() }
+      else if (open) { setOpen(false); toggleRef.current?.focus() }
+    }
+    const onDown = (e: MouseEvent) => {
+      if (menu === "bell" && bellRef.current && !bellRef.current.contains(e.target as Node)) setMenu(null)
+      if (menu === "profile" && profileRef.current && !profileRef.current.contains(e.target as Node)) setMenu(null)
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("mousedown", onDown)
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown) }
+  }, [menu, open])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (preview) {
+      setNotices([{ title: "Design preview", detail: "Live notifications appear here after staff sign-in.", href: "/crm/login" }])
+      return
+    }
+    let live = true
+    ;(async () => {
+      const items: Notice[] = []
+      try {
+        const [orders, lipa, catalogue] = await Promise.all([
+          fetch("/api/crm/orders", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch("/api/crm/lipa", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch("/api/crm/catalogue", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+        ])
+        const pending = (orders?.orders || []).filter((o: { status: string }) => o.status === "PENDING").length
+        if (pending) items.push({ title: `${pending} pending order${pending === 1 ? "" : "s"}`, detail: "Confirm to reserve stock and contact the customer.", href: "/crm/orders" })
+        const fresh = (lipa?.applications || []).filter((a: { status: string }) => a.status === "NEW").length
+        if (fresh) items.push({ title: `${fresh} new Lipa application${fresh === 1 ? "" : "s"}`, detail: "Documents are waiting for review.", href: "/crm/lipa" })
+        const low = (catalogue?.products || []).filter((p: { stock: number | null; inStock: boolean }) => p.inStock && p.stock !== null && p.stock <= 5).length
+        if (low) items.push({ title: `${low} catalog${low === 1 ? "y item" : "y items"} low on stock`, detail: "Check quantities in the catalogue.", href: "/crm/catalogue" })
+      } catch { /* notifications are best-effort; the workspace itself reports errors */ }
+      if (live) setNotices(items)
+    })()
+    return () => { live = false }
+  }, [preview])
 
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" })
-    router.push("/crm/login")
-    router.refresh()
+  const active = sections.flatMap(s => s.items).find(i => i[1] === path)?.[0] || "Overview"
+  const allowed = (href: string) => {
+    if (href === "/crm/staff") return !preview && !!user.role && isAdmin(user.role)
+    const module = moduleForPath(href)
+    return !module || !user.modules || user.modules.includes(module)
   }
+  const home = preview ? "/crm/preview" : allowed("/crm") ? "/crm" : "/crm/settings"
+  const sidebarVisible = narrow ? open : !collapsed
+  const toggleSidebar = () => { if (narrow) setOpen(!open); else setCollapsed(!collapsed) }
+  const initials = (user.name || user.email).slice(0, 2).toUpperCase()
+  const signOut = async () => { if (!preview) await fetch("/api/auth/logout", { method: "POST" }); router.push("/crm/login"); router.refresh() }
 
-  const handleLinkClick = () => {
-    window.scrollTo(0, 0)
-    setIsMobileOpen(false)
-  }
-
-  return (
-    <>
-      {/* Top Navigation Bar */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200 shadow-sm">
-        <div className="flex h-16 items-center justify-between px-4 lg:px-6">
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="lg:hidden p-2 hover:bg-slate-100 rounded-lg"
-            >
-              {isMobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <Link href="/crm" onClick={handleLinkClick} className="flex items-center gap-2">
-              <div className="h-8 w-8 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">M</span>
-              </div>
-              <span className="font-bold text-slate-800 hidden sm:block">MEMA CRM</span>
-            </Link>
-          </div>
-
-          {/* Search */}
-          <div className="hidden md:flex flex-1 max-w-md mx-4">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-100 border-0 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
-              />
+  return <>
+    <header className="crm-topbar">
+      <button ref={toggleRef} className="crm-toggle" onClick={toggleSidebar} aria-label={sidebarVisible ? "Close workspace menu" : "Open workspace menu"} aria-expanded={sidebarVisible} aria-controls="crm-sidebar">
+        <PanelLeft size={19} />
+      </button>
+      <div className="crm-breadcrumb" aria-label="Breadcrumb"><span className="crm-breadcrumb-root">Workspace</span><ChevronRight size={13} /><strong>{String(active)}</strong></div>
+      <div className="crm-top-right">
+        <Link href="/" target="_blank" className="crm-top-link">View website<ArrowUpRight size={13} /></Link>
+        <div className="crm-pop-wrap" ref={bellRef}>
+          <button ref={bellButtonRef} className="crm-bell" aria-label={`Notifications${notices.length ? `, ${notices.length} unread` : ""}`} aria-haspopup="menu" aria-expanded={menu === "bell"} onClick={() => setMenu(menu === "bell" ? null : "bell")}>
+            <Bell size={19} />
+            {notices.length > 0 && <span className="crm-bell-badge" aria-hidden="true">{notices.length > 99 ? "99+" : notices.length}</span>}
+          </button>
+          {menu === "bell" && <div className="crm-menu-pop" role="menu" aria-label="Notifications">
+            <div className="crm-pop-head"><strong>Notifications</strong><span>{notices.length ? `${notices.length} new` : "All caught up"}</span></div>
+            {notices.length ? notices.map((n, i) => <Link key={i} href={n.href} className="crm-notice-item" role="menuitem">
+              <span className="crm-notice-icon"><Package size={16} /></span>
+              <span><strong>{n.title}</strong><small>{n.detail}</small></span>
+            </Link>) : <p className="crm-pop-empty">No new orders, applications or low-stock alerts.</p>}
+            {allowed("/crm") && <Link href="/crm" className="crm-pop-foot" role="menuitem">Go to overview<ArrowUpRight size={13} /></Link>}
+          </div>}
+        </div>
+        <div className="crm-pop-wrap" ref={profileRef}>
+          <button ref={profileButtonRef} className="crm-profile-btn" aria-label={`Profile menu for ${user.name || user.email}, ${initials}`} aria-haspopup="menu" aria-expanded={menu === "profile"} onClick={() => setMenu(menu === "profile" ? null : "profile")}>
+            <Avatar user={user} initials={initials} />
+          </button>
+          {menu === "profile" && <div className="crm-menu-pop crm-profile-pop" role="menu" aria-label="Profile">
+            <div className="crm-profile-head">
+              <Avatar user={user} initials={initials} large />
+              <span><strong>{user.name || user.email.split("@")[0]}</strong><small>{user.email}</small></span>
             </div>
+            <span className="crm-role-chip">{preview ? "Design preview" : user.role || "Staff"}</span>
+            <Link href={preview ? "/crm/login" : "/crm/settings"} className="crm-pop-item" role="menuitem"><Settings size={16} />Account settings</Link>
+            <Link href="/" target="_blank" className="crm-pop-item" role="menuitem"><ArrowUpRight size={16} />View website</Link>
+            <button className="crm-pop-item crm-pop-danger" role="menuitem" onClick={signOut}><LogOut size={16} />{preview ? "Go to staff sign in" : "Sign out"}</button>
+          </div>}
+        </div>
+      </div>
+    </header>
+    {open && <button className="crm-overlay" aria-label="Close workspace menu" onClick={() => setOpen(false)} />}
+    <aside id="crm-sidebar" className={`crm-sidebar ${open ? "is-open" : ""} ${collapsed ? "is-collapsed" : ""}`}>
+      <Link href={home} className="crm-brand">
+        <img src="/media/mema-logo-transparent.png" alt="" width="70" height="50" />
+        <span className="crm-brand-text">MEMA<small>Workspace</small></span>
+      </Link>
+      <nav aria-label="Workspace navigation">
+        {sections.map(section => {
+          const items = section.items.filter(([, href]) => allowed(String(href)))
+          if (!items.length) return null
+          return <div className="crm-nav-group" key={section.label}><span className="crm-nav-heading">{section.label}</span>
+            {items.map(([label, href, Icon]) => { const I = Icon as typeof PanelLeft; return <Link href={preview ? "/crm/login" : String(href)} aria-current={!preview && path === href ? "page" : undefined} title={String(label)} key={String(href)}><I size={18} /><span className="crm-nav-label">{String(label)}</span></Link> })}
           </div>
-
-          {/* Right Side */}
-          <div className="flex items-center gap-2">
-            <button className="p-2 hover:bg-slate-100 rounded-lg relative">
-              <Bell className="h-5 w-5 text-slate-600" />
-              <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
-            </button>
-            
-            {/* Profile Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="flex items-center gap-2 p-2 hover:bg-slate-100 rounded-lg"
-              >
-                <div className="h-8 w-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
-                  <User className="h-4 w-4 text-white" />
-                </div>
-                <span className="text-sm font-medium text-slate-700 hidden sm:block">
-                  {user.email.split('@')[0]}
-                </span>
-                <ChevronDown className="h-4 w-4 text-slate-400" />
-              </button>
-
-              {isProfileOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-                  <div className="px-4 py-2 border-b border-slate-100">
-                    <p className="text-sm font-medium text-slate-800">{user.email}</p>
-                    <p className="text-xs text-slate-500 capitalize">{user.role || 'Admin'}</p>
-                  </div>
-                  <Link
-                    href="/crm/settings"
-                    onClick={handleLinkClick}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
-                  >
-                    <Settings className="h-4 w-4" />
-                    Settings
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 w-full"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Log out
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Sidebar - Desktop */}
-      <aside className="hidden lg:flex fixed left-0 top-16 bottom-0 w-64 flex-col bg-white border-r border-slate-200 shadow-sm z-40">
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={handleLinkClick}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
-                  isActive
-                    ? "bg-gradient-to-r from-red-500 to-red-600 text-white shadow-md"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-800"
-                )}
-              >
-                <item.icon className={cn("h-5 w-5", isActive ? "text-white" : "text-slate-400")} />
-                {item.label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        {/* Bottom Links */}
-        <div className="p-3 border-t border-slate-200">
-          <Link
-            href="/"
-            onClick={handleLinkClick}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100"
-          >
-            <Globe className="h-5 w-5 text-slate-400" />
-            View Website
-          </Link>
-        </div>
-      </aside>
-
-      {/* Mobile Sidebar */}
-      {isMobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setIsMobileOpen(false)}>
-          <aside 
-            className="fixed left-0 top-16 bottom-0 w-72 bg-white shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <nav className="p-3 space-y-1 overflow-y-auto h-full pb-20">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={handleLinkClick}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
-                      isActive
-                        ? "bg-gradient-to-r from-red-500 to-red-600 text-white"
-                        : "text-slate-600 hover:bg-slate-100"
-                    )}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    {item.label}
-                  </Link>
-                )
-              })}
-            </nav>
-          </aside>
-        </div>
-      )}
-    </>
-  )
+        })}
+      </nav>
+      <div className="crm-sidebar-bottom">
+        <div className="crm-user"><Avatar user={user} initials={initials} /><span className="crm-user-text"><strong>{user.name || user.email.split("@")[0]}</strong><small>{preview ? "Design preview" : user.role || "Staff"}</small></span></div>
+        <button onClick={signOut} aria-label={preview ? "Go to staff sign in" : "Sign out"}><LogOut size={16} /><span className="crm-nav-label">{preview ? "Go to staff sign in" : "Sign out"}</span></button>
+      </div>
+    </aside>
+  </>
 }

@@ -32,6 +32,14 @@ export interface IProduct {
   specs: string[];
   badge?: string;
   badgeSw?: string;
+  kind?: "DEVICE" | "PLAN";
+  billingPeriod?: "once" | "month";
+  description?: string;
+  network?: string;
+  speedMbps?: number;
+  inStock?: boolean;
+  stock?: number | null;
+  published?: boolean;
 }
 
 export type FibreTierLevel = "Essential" | "Family" | "Premium";
@@ -76,14 +84,27 @@ export function formatTZS(valueTZS: number): string {
 /* ------------------------------------------------------------------ */
 
 export const PRODUCTS: IProduct[] = [
-  // ——— FWA routers (5) ———
+  // ——— FWA routers ———
+  {
+    id: "fwa-nb216-lite",
+    slug: "vodacom-nb216-lite-4g-cpe-router",
+    category: "fwa",
+    name: { en: "Vodacom NB216 Lite 4G CPE Router", sw: "Ruta ya Vodacom NB216 Lite 4G" },
+    priceTZS: 95000,
+    image: "/media/product-nb216.webp",
+    specs: ["4G CPE Router", "5,000 mAh battery", "Up to 150 Mbps", "Portable device", "16 users"],
+    badge: "Top Seller",
+    badgeSw: "Kinauzwa Zaidi",
+    bonus: "Portable — battery powered",
+    bonusSw: "Inayobebeka — betri",
+  },
   {
     id: "fwa-gl738",
     slug: "vodacom-gl738-4g",
     category: "fwa",
     name: { en: "Vodacom GL738 4G Router", sw: "Ruta ya Vodacom GL738 4G" },
     priceTZS: 105000,
-    image: "/assets/img/router-gl738.jpeg",
+    image: "/media/product-gl738.webp",
     specs: ["4G Router", "32 Users", "Up to 150 Mbps"],
     badge: "Budget Friendly",
     badgeSw: "Bei Nafuu",
@@ -96,7 +117,7 @@ export const PRODUCTS: IProduct[] = [
     category: "fwa",
     name: { en: "ZTE K12 4G+ WiFi 6 Router", sw: "Ruta ya ZTE K12 4G+ WiFi 6" },
     priceTZS: 135000,
-    image: "/assets/img/router-zte-k12.jpeg",
+    image: "/media/product-k12.webp",
     specs: ["Universal 4G+ CPE", "WiFi 6 Technology", "Up to 150 Mbps", "32 Users", "Portable design"],
     badge: "Popular",
     badgeSw: "Maarufu",
@@ -109,7 +130,7 @@ export const PRODUCTS: IProduct[] = [
     category: "fwa",
     name: { en: "ATEL LD571 5G Router", sw: "Ruta ya ATEL LD571 5G" },
     priceTZS: 343000,
-    image: "/assets/img/router-atel-ld571.jpeg",
+    image: "/media/product-ld571.webp",
     specs: ["5G Network", "High speed", "Dual Band", "32 Users", "WiFi 6"],
     badge: "Best Value",
     badgeSw: "Thamani Bora",
@@ -122,7 +143,7 @@ export const PRODUCTS: IProduct[] = [
     category: "fwa",
     name: { en: "Nokia 5G FastMile Router", sw: "Ruta ya Nokia 5G FastMile" },
     priceTZS: 450000,
-    image: "/assets/img/router-nokia-fastmile.jpeg",
+    image: "/media/product-nokia.webp",
     specs: ["5G Router", "Touch screen", "Up to 600 Mbps", "256 Users", "Universal"],
     badge: "Premium",
     badgeSw: "Premium",
@@ -136,7 +157,7 @@ export const PRODUCTS: IProduct[] = [
     name: { en: "ZTE MC888 5G Flagship Router", sw: "Ruta ya ZTE MC888 5G Flagship" },
     priceTZS: 550000,
     oldPriceTZS: 599000,
-    image: "/assets/img/router-zte-mc888.jpeg",
+    image: "/media/product-mc888.webp",
     specs: ["5G Router", "High speed", "Up to 3,600 Mbps", "64 Users", "WiFi 6"],
     badge: "Flagship",
     badgeSw: "Flagship",
@@ -363,16 +384,6 @@ export const FIBRE_TIERS: IFibreTier[] = [
 /* ------------------------------------------------------------------ */
 
 export const PACKAGES: IPackage[] = [
-  {
-    id: "pkg-4g-basic",
-    slug: "4g-basic-mifi-5mbps",
-    network: "4G",
-    name: { en: "4G Basic (MiFi) — 5 Mbps", sw: "4G Basic (MiFi) — 5 Mbps" },
-    speedMbps: 5,
-    priceTZS: 50000,
-    bonus: "30GB volume bonus",
-    bonusSw: "Bonus 30GB",
-  },
   {
     id: "pkg-4g-special-znz",
     slug: "4g-special-znz-10mbps",

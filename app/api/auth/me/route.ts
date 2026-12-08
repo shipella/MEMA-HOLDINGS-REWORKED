@@ -1,40 +1,15 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
-import { prisma } from "@/lib/db"
-import { verifyToken, COOKIE_NAME } from "@/lib/auth"
+import { getStaff } from "@/lib/crm/session"
+import { logErrorInfo } from "@/lib/rate-limit"
 
 export async function GET() {
   try {
-    const cookieStore = await cookies()
-    const token = cookieStore.get(COOKIE_NAME)?.value
-    if (!token) {
-      return NextResponse.json({ user: null }, { status: 200 })
-    }
-
-    const payload = await verifyToken(token)
-    if (!payload) {
-      return NextResponse.json({ user: null }, { status: 200 })
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: payload.userId },
-      include: { role: true },
-    })
-
-    if (!user) {
-      return NextResponse.json({ user: null }, { status: 200 })
-    }
-
-    return NextResponse.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role.name,
-      },
-    })
+    const staff = await getStaff()
+    if (!staff) return NextResponse.json({ user: null })
+    const { id, email, name, role } = staff
+    return NextResponse.json({ user: { id, email, name, role } })
   } catch (e) {
-    console.error("Auth me error:", e)
+    console.error("Auth me error:", logErrorInfo(e))
     return NextResponse.json({ user: null }, { status: 200 })
   }
 }
