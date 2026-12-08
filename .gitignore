@@ -99,3 +99,19 @@ query
 /docs/rework/*.html
 /docs/rework/tiles/
 /docs/rework/vodacom/
+
+# Legacy PHP application (kept locally only; not versioned)
+/views/
+/mema-crm/
+/src/
+/config/
+/includes/
+/controllers/
+/admin/
+/models/
+/database/
+/public/index.php
+/public/.htaccess
+/.htaccess
+/docs/README.md
+/tests/*.php
