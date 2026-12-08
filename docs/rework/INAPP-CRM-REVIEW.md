@@ -53,9 +53,8 @@ accessible coral `#c2410c` (5.18:1) and text-on-tint uses `#a83c17` (5.6:1);
 stat icon chips use darker solids. Axe (WCAG 2/2.1 AA) is clean on catalogue,
 dashboard, leads, orders and settings pages.
 
-Screenshots: `docs/rework/vodacom/crm-dashboard-inapp.png`,
-`crm-catalogue-inapp.png`, `crm-catalogue-fixture.png`,
-`crm-shell-collapsed-fixture.png`, `invoice-preview-fixture.png`.
+Screenshots are generated locally by `npm run test:commerce-ui` into
+`docs/rework/vodacom/` (not versioned).
 
 ## Verification (final build)
 

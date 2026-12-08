@@ -119,5 +119,5 @@ Browser request fixtures may verify UI behavior, but are not database evidence.
   stops that server. It does not modify `.env` or authenticate against MySQL.
   The fixture-only tests are skipped in the ordinary browser suite.
 
-`docs/rework/vodacom/*fixture*` captures and `synthetic-invoice-test.pdf` contain
-synthetic test data, never real customer records.
+Generated `docs/rework/vodacom/*fixture*` captures and `synthetic-invoice-test.pdf`
+(not versioned) contain synthetic test data, never real customer records.

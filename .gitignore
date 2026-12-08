@@ -89,3 +89,13 @@ query
 !/.taste-skill/waivers.json
 /playwright-report/
 /private-uploads/
+
+# Superseded preview/design artifacts (kept locally, not versioned)
+/SCREENSHOT/Screenshot*.png
+/SCREENSHOT/original-*.webp
+/docs/rework/*.png
+/docs/rework/*.jpg
+/docs/rework/*.json
+/docs/rework/*.html
+/docs/rework/tiles/
+/docs/rework/vodacom/

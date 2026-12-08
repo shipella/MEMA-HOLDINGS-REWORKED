@@ -39,7 +39,7 @@
 - Approximate six-Union / ~715 AMCOS / ~TSh 140bn figures are explicitly attributed as cumulative profile figures, not live metrics.
 - Milling is explicitly inactive; retained Kiteto machinery is a possible restart capability only.
 - Public M-Kulima page uses enquiry-based commodity trading, not unsupported agricultural financing claims or fixed commodity prices.
-- `docs/rework/assets.json` indexes 104 supplied images. The contact sheet was visually inspected. Selected assets are optimized under `public/media/`.
+- `scripts/prepare-rework-assets.mjs` indexes supplied images into a locally generated `docs/rework/assets.json` (not versioned). The contact sheet was visually inspected. Selected assets are optimized under `public/media/`.
 - Router tiles extract the actual supplied product art; no invented 3D hardware is passed off as a real device.
 - `public/media/lipa-story.mp4` is the supplied Lipa film, click-to-play, no autoplay.
 - Marketing photos/videos are user-supplied; management should confirm current offer language, consent and publishing rights.
