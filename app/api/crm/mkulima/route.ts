@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       where: { id: enquiry.id },
       data: {
         emailAttempts: { increment: 1 },
-        ...(sent ? { emailSentAt: new Date(), lastEmailError: null } : {
+        ...(sent ? { emailSentAt: new Date(), lastEmailError: null, processedBy: staff!.id } : {
           lastEmailError: process.env.SMTP_HOST && process.env.SMTP_FROM ? "Email delivery failed" : "Email not configured",
         }),
       },
@@ -99,7 +99,7 @@ export async function PATCH(request: Request) {
     const input = z.object({ id: z.number().int().positive(), status: z.enum(statuses) })
       .parse(await limitedJson(request, 4096))
     const result = await prisma.lead.updateMany({
-      where: { ...scopeFor(staff!), id: input.id }, data: { status: input.status },
+      where: { ...scopeFor(staff!), id: input.id }, data: { status: input.status, processedBy: staff!.id },
     })
     if (!result.count) return json({ error: "M-Kulima enquiry not found." }, 404)
     return json({ saved: true })

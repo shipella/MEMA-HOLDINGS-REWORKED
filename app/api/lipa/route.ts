@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { sameOrigin } from "@/lib/crm/session"
-import { lipaRequirements, validateLipa } from "@/lib/commerce/contracts"
+import { requiredDocuments, validateLipa } from "@/lib/commerce/contracts"
 import { CommerceError, commerceError } from "@/lib/commerce/server"
 import { limitedForm, storeUpload, removeUpload } from "@/lib/commerce/uploads"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 })
     const details = parsed.data
     const files: { file: File; documentType: string }[] = []
-    for (const requirement of lipaRequirements[details.businessType]) {
+    for (const requirement of requiredDocuments(details.businessType, details.institutionType)) {
       const list = form.getAll(requirement.key).filter((v): v is File => v instanceof File && v.size > 0)
       if (requirement.required && !list.length) throw new CommerceError(`Upload: ${requirement.label}`)
       if (list.length > (requirement.multiple ? 15 : 1)) throw new CommerceError("Too many files in a document category.")

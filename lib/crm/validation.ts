@@ -34,7 +34,7 @@ export const creditInput = z.object({
 export const accountInput = z.object({ leadId: z.coerce.number().int().positive(), vodacomAccount: text(100).regex(/^V[A-Z0-9]{3,99}$/, "Use a Vodacom account starting with V") })
 export const targetInput = z.object({
   userId: z.number().int().positive(),
-  category: z.enum(["PACKAGES", "ROUTERS", "SME"]),
+  category: z.enum(["PACKAGES", "ROUTERS", "SME", "LIPA"]),
   month: z.string().regex(/^(20[2-9]\d|2100)-(0[1-9]|1[0-2])$/, "Choose a month from 2020 to 2100."),
   target: z.number().int().positive().max(1_000_000),
 })

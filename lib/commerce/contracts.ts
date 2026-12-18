@@ -68,8 +68,7 @@ export const lipaRequirements: Record<"COMPANY" | "INSTITUTION" | "PERSONAL", Do
     { key: "nida", label: "Representative and shareholders with 5% or more: NIDA IDs", required: true, multiple: true },
     { key: "introduction", label: "Stamped introduction letter", required: true },
     { key: "memorandum", label: "Full memorandum (MOU)", required: true },
-    { key: "webform", label: "Completed customer web form", required: true },
-    { key: "spoc", label: "SPOC form (optional)", required: false },
+    { key: "webform", label: "LIPA COMPANY MERCHANT FORM", required: true },
   ],
   INSTITUTION: [
     { key: "tin", label: "TIN certificate", required: true },
@@ -85,7 +84,13 @@ export const lipaRequirements: Record<"COMPANY" | "INSTITUTION" | "PERSONAL", Do
     { key: "licence", label: "Business licence (optional)", required: false },
   ],
 }
+export function requiredDocuments(type: keyof typeof lipaRequirements, institutionType?: string) {
+  return lipaRequirements[type].map(doc =>
+    type === "INSTITUTION" && institutionType === "CHURCH" && doc.key === "constitution"
+      ? { ...doc, required: false } : doc)
+}
 const lipaInput = z.object({
+  institutionType: z.enum(["NGO","CHURCH","INSTITUTE"]).optional(),
   businessType: z.enum(["COMPANY", "INSTITUTION", "PERSONAL"]),
   businessName: z.string().trim().min(2).max(200),
   representative: z.string().trim().min(2).max(150),

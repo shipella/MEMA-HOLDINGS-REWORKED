@@ -29,6 +29,27 @@ async function administrator(request: Request) {
   return staff
 }
 
+export async function DELETE(request: Request) {
+  try {
+    const admin = await administrator(request)
+    const {id,email} = z.object({id:z.number().int().positive(),email:z.string().min(1)}).parse(await limitedJson(request,2048))
+    await prisma.$transaction(async tx=>{
+      const user = await tx.user.findUnique({where:{id},select:selection})
+      if (!user || user.email !== email) throw new CommerceError("Account changed. Refresh before deleting.",409)
+      if (admin.id === id || isAdmin(user.role.name)) throw new CommerceError("Administrator accounts are protected.",403)
+      await tx.target.deleteMany({where:{userId:id}})
+      await tx.agentApplication.deleteMany({where:{email}})
+      await tx.agentApplication.updateMany({where:{reviewedById:id},data:{reviewedById:null}})
+      await tx.lipaApplication.updateMany({where:{reviewedBy:id},data:{reviewedBy:null}})
+      await tx.lipaQualifiedMerchant.updateMany({where:{userId:id},data:{userId:null,agentName:"Deleted agent"}})
+      await tx.aiSettings.updateMany({where:{updatedById:id},data:{updatedById:null}})
+      // Personal activity cascades; nullable shared customer/assignment FKs use SET NULL.
+      await tx.user.delete({where:{id,email}})
+    },{isolationLevel:"Serializable"})
+    return Response.json({ok:true},{headers:noStore})
+  } catch(e) {return commerceError(e)}
+}
+
 export async function GET(request: Request) {
   try {
     await administrator(request)

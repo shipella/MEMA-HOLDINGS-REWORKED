@@ -4,6 +4,7 @@ export const crmModules = {
   lipa: "Lipa applications", credit: "Credit ledger", invoice: "Survey invoices",
   accounts: "V-Accounts", targets: "Targets", reports: "Reports", cases: "Support cases",
   knowledge: "Knowledge base", "ai-assistant": "AI assistant",
+  rtm: "RTM field force", commissions: "Commissions & incentives",
 } as const
 
 export type CrmModule = keyof typeof crmModules
@@ -12,6 +13,10 @@ export const staffRoles = ["Manager", "Director", "Supervisor", "Sales Agent"] a
 const managers = ["admin", "manager", "sales manager", "business manager"]
 
 export const isAdmin = (role: string) => role.toLowerCase() === "admin"
+
+/** Supervisors and managers see the whole field team on the RTM live map; agents only see themselves. */
+export const canSeeAllAgents = (role: string) =>
+  ["admin", "manager", "sales manager", "business manager", "director", "supervisor"].includes(role.toLowerCase())
 export const canAssignTargets = (role: string) => managers.includes(role.toLowerCase())
 export const isModule = (key: string): key is CrmModule => Object.hasOwn(crmModules, key)
 
@@ -19,7 +24,7 @@ export function defaultModules(role: string): CrmModule[] {
   const key = role.toLowerCase()
   if (["admin", "sales manager", "business manager"].includes(key)) return moduleKeys
   if (["manager", "director", "supervisor"].includes(key)) {
-    return ["overview", "opportunities", "leads", "mkulima", "targets", "reports"]
+    return ["overview", "opportunities", "leads", "mkulima", "targets", "reports", "rtm", "commissions"]
   }
   return moduleKeys.filter(module => module !== "lipa")
 }

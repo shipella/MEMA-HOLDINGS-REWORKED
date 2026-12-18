@@ -13,14 +13,14 @@ export async function GET(request: Request) {
 }
 export async function PATCH(request: Request) {
   try {
-    await commerceStaff(request, true)
+    const staff = await commerceStaff(request, true)
     const input = z.object({ id: z.number().int().positive(), status: z.enum(["CONFIRMED","PROCESSING","COMPLETED","CANCELLED"]) }).parse(await request.json())
     const order = await prisma.$transaction(async tx => {
       const row = await tx.order.findUnique({ where: { id: input.id }, include: { items: true } })
       if (!row) throw new CommerceError("Order not found", 404)
       const next: Record<string,string[]> = { PENDING: ["CONFIRMED","CANCELLED"], CONFIRMED: ["PROCESSING","CANCELLED"], PROCESSING: ["COMPLETED","CANCELLED"], COMPLETED: [], CANCELLED: [] }
       if (!next[row.status].includes(input.status)) throw new CommerceError("That order transition is not allowed. Refresh its current status.", 409)
-      const changed = await tx.order.updateMany({ where: { id: row.id, status: row.status }, data: { status: input.status } })
+      const changed = await tx.order.updateMany({ where: { id: row.id, status: row.status }, data: { status: input.status, processedBy: staff.id } })
       if (changed.count !== 1) throw new CommerceError("Order changed. Refresh before retrying.", 409)
       if (input.status === "CONFIRMED") for (const item of row.items) {
         const product = await tx.catalogueEntry.findUnique({ where: { id: item.productSku } })

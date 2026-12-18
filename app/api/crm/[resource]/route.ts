@@ -126,7 +126,7 @@ export async function PATCH(request: Request, context: Context) {
     const where = { id, ...(staff.managesAll ? {} : { ownerId: staff.id }) }
     // updateMany applies the authorization predicate atomically.
     let result
-    if (resource === "leads") result = await prisma.lead.updateMany({ where, data: { status: body.status } })
+    if (resource === "leads") result = await prisma.lead.updateMany({ where, data: { status: body.status, processedBy: staff.id } })
     else if (resource === "opportunities") result = await prisma.opportunity.updateMany({ where, data: { status: body.status } })
     else result = await prisma.case.updateMany({ where, data: { status: body.status } })
     return result.count ? NextResponse.json({ saved: true }) : NextResponse.json({ error: "Record not found" }, { status: 404 })

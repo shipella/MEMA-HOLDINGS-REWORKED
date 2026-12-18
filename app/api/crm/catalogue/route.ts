@@ -8,6 +8,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ products: (await prisma.catalogueEntry.findMany({ orderBy: { createdAt: "desc" }, take: 500 })).map(publicProduct) }, { headers: noStore })
   } catch (e) { return commerceError(e) }
 }
+export async function DELETE(request: Request) {
+  try {
+    await commerceStaff(request, true)
+    const {id} = await request.json()
+    if (typeof id !== "string" || !id) return NextResponse.json({error:"Product ID required"},{status:400})
+    await prisma.catalogueEntry.delete({where:{id}})
+    return NextResponse.json({ok:true},{headers:noStore})
+  } catch(e) {return commerceError(e)}
+}
 export async function POST(request: Request) {
   try {
     await commerceStaff(request, true)

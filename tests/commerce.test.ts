@@ -1,6 +1,15 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { catalogueSeed, invoiceTotals, lipaRequirements, validateLipa, productInput } from "../lib/commerce/contracts"
+import { catalogueSeed, invoiceTotals, lipaRequirements, requiredDocuments, validateLipa, productInput } from "../lib/commerce/contracts"
+
+test("only a church can omit Katiba; changing type restores the requirement",()=>{
+  for(const type of ["CHURCH","NGO","INSTITUTE",undefined]){
+    const docs=requiredDocuments("INSTITUTION",type)
+    assert.equal(docs.find(d=>d.key==="constitution")?.required,type!=="CHURCH")
+    assert.ok(docs.filter(d=>d.key!=="constitution").every(d=>d.required))
+  }
+  assert.equal(requiredDocuments("COMPANY","CHURCH").find(d=>d.key==="webform")?.required,true)
+})
 import { buildWhatsAppLink, calcTotals } from "../lib/store/cart"
 
 test("the X25 is showcase artwork, never a sellable seed item", () => {
@@ -21,7 +30,7 @@ test("Lipa requirements preserve the three distinct document checklists", () => 
   assert.equal(lipaRequirements.PERSONAL.find(d => d.key === "licence")?.required, false)
   assert.equal(validateLipa({ businessType: "PERSONAL" }).success, false)
   assert.equal(lipaRequirements.COMPANY.find(d=>d.key==="webform")?.required,true)
-  assert.equal(lipaRequirements.COMPANY.find(d=>d.key==="spoc")?.required,false)
+  assert.equal(lipaRequirements.COMPANY.some(d=>d.key==="spoc"),false)
 })
 const applicant={businessType:"PERSONAL",businessName:"Test shop",representative:"Test Person",businessActivity:"Retail",phone:"0754011980",location:"Dar es Salaam",tillPhone:"0754011981",noMpesa:true,consent:true}
 test("personal Lipa requires the no-M-Pesa confirmation and a valid till line",()=>{
@@ -64,4 +73,12 @@ test("order follow-up distinguishes the first month and does not claim payment c
   assert.match(text,/first month/)
   assert.match(text,/Payment: not collected/)
   assert.doesNotMatch(text,/Payment: COD/)
+})
+import { merchantInput, payload } from "../lib/commerce/tanqr"
+
+test("TANQR matches the Python generator and preserves a leading zero",()=>{
+  const merchant={name:" lipa  store ",number:"012345678"}
+  assert.equal(payload(merchant),"00020101021126400014tz.go.bot.tips01050250302090123456785204000053038345802TZ5910LIPA STORE6011DARESSALAAM610511000622103080011234907051100263043DFC")
+  for(const number of ["12345678","1234567890","12345678a"]) assert.equal(merchantInput.safeParse({...merchant,number}).success,false)
+  assert.equal(merchantInput.safeParse({...merchant,name:"STORE"}).success,false)
 })

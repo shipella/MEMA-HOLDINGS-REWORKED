@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { Plus, RefreshCw, Package, FileText, ArrowUpRight } from "lucide-react"
 import { formatTZS } from "@/lib/data/products"
 import { invoiceTotals, type CatalogueProduct } from "@/lib/commerce/contracts"
@@ -13,6 +13,7 @@ async function request(url: string, method="GET", data?: unknown) {
   const res=await fetch(url,{method,cache:"no-store",...(data instanceof FormData?{body:data}:data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})})
   const result=await res.json()
   if(!res.ok)throw new Error(result.error||"The action could not be confirmed.")
+  if(method!=="GET")window.dispatchEvent(new Event("crm:refresh-notices"))
   return result
 }
 function useRecords(endpoint: string) {
@@ -75,7 +76,14 @@ export function CatalogueAdmin() {
         <label className="commerce-check"><input type="checkbox" name="published" defaultChecked={edit.published}/>Published on website</label>
       </div>{formError&&<p className="crm-error" role="alert">{formError}</p>}<div className="crm-form-actions"><button className="crm-button" disabled={saving}>{saving?"Saving…":"Save catalogue entry"}</button><button type="button" className="crm-button secondary" disabled={saving} onClick={()=>setEdit(null)}>Cancel</button></div>
     </form>}
-    <section className="crm-panel"><Feedback {...{error,busy,load}} empty={!products.length}/>{!error&&!busy&&products.length>0&&<><div className="crm-table-scroll"><table className="crm-table"><thead><tr><th>Entry</th><th>Type</th><th>Price</th><th>Availability</th><th>Stock</th><th>Website</th><th>Action</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><div className="commerce-product-cell"><img src={p.image} alt="" width="45" height="45"/><strong>{p.name.en}</strong></div></td><td>{p.kind}</td><td>{formatTZS(p.priceTZS)}{p.billingPeriod==="month"?" / month":""}</td><td>{availabilityLabel(getAvailability(p))}</td><td>{p.stock??"Not tracked"}</td><td>{p.published?"Published":"Draft"}</td><td><button className="crm-button secondary" onClick={()=>{setEdit(p);setFormError("");window.scrollTo({top:0,behavior:"smooth"})}}>Edit</button></td></tr>)}</tbody></table></div><p className="commerce-footnote">Showing up to 500 entries. X25 Max is hero artwork, not a catalogue entry.</p></>}</section>
+    <section className="crm-panel"><Feedback {...{error,busy,load}} empty={!products.length}/>{!error&&!busy&&products.length>0&&<><div className="crm-table-scroll"><table className="crm-table"><thead><tr><th>Entry</th><th>Type</th><th>Price</th><th>Availability</th><th>Stock</th><th>Website</th><th>Action</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><div className="commerce-product-cell"><img src={p.image} alt="" width="45" height="45"/><strong>{p.name.en}</strong></div></td><td>{p.kind}</td><td>{formatTZS(p.priceTZS)}{p.billingPeriod==="month"?" / month":""}</td><td>{availabilityLabel(getAvailability(p))}</td><td>{p.stock??"Not tracked"}</td><td><span style={{display:"inline-block",whiteSpace:"nowrap",padding:"4px 9px",borderRadius:6,fontWeight:600,background:p.published?"#dcfce7":"#fef3c7",color:p.published?"#166534":"#854d0e"}}>{p.published?"Published":"Not published"}</span></td><td><button className="crm-button secondary" onClick={()=>{setEdit(p);setFormError("");window.scrollTo({top:0,behavior:"smooth"})}}>Edit</button>{" "}
+      <button className="crm-button secondary" style={{color:"#ae1723"}} disabled={saving} onClick={async()=>{
+        if(!confirm("Delete "+p.name.en+" from the catalogue and website? This cannot be undone."))return
+        setSaving(true)
+        try{await request("/api/crm/catalogue","DELETE",{id:p.id});if(edit?.id===p.id)setEdit(null);setMessage("Catalogue entry deleted.");await load()}
+        catch(e){alert(e instanceof Error?e.message:"Deletion failed.")}
+        finally{setSaving(false)}
+      }}>Delete</button></td></tr>)}</tbody></table></div><p className="commerce-footnote">Showing up to 500 entries. X25 Max is hero artwork, not a catalogue entry.</p></>}</section>
   </div>
 }
 type Order={id:number;orderNumber:string;customerName:string;customerPhone:string;customerEmail:string;totalAmount:string;status:string;items:{id:number;productName:string;quantity:number;price:string}[];salesInvoice:{id:string;number:string}|null}
@@ -143,10 +151,59 @@ export function InvoicesAdmin(){
   </div>
 }
 export function SalesAdmin(){
-  const {data,busy,error,load}=useRecords("/api/crm/sales")
-  return <div className="crm-page"><Heading title="Recorded sales" description="Only payments explicitly recorded by authorized staff. Orders are not counted as paid revenue."><Link href="/crm/sales-invoices" className="crm-button">Invoices & payments</Link></Heading><section className="crm-panel"><Feedback {...{error,busy,load}} empty={!data.payments?.length}/>{!error&&!busy&&<><div className="commerce-sales-total"><span>Total recorded payments</span><strong>{formatTZS(data.totalRecorded||0)}</strong></div><div className="crm-table-scroll"><table className="crm-table"><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Method</th><th>Reference</th><th>Amount</th></tr></thead><tbody>{(data.payments||[]).map((p:any)=><tr key={p.id}><td>{new Date(p.createdAt).toLocaleDateString("en-GB")}</td><td>{p.invoice.number}</td><td>{p.invoice.customerName}</td><td>{p.method}</td><td>{p.reference}</td><td>{formatTZS(Number(p.amount))}</td></tr>)}</tbody></table></div><p className="commerce-footnote">Latest 200 payments shown; total includes all payments in your access scope.</p></>}</section></div>
+  const [page,setPage]=useState(1)
+  const [expanded,setExpanded]=useState("")
+  const {data,busy,error,load}=useRecords(`/api/crm/sales?page=${page}`)
+  const rows: {reference:string;customer:string;product:string;phone:string;details:string;status:string;createdAt:string;processor:string}[]=data.requests||[]
+  return <div className="crm-page">
+    <Heading title="Recorded sales" description="Customer requests include website submissions. Only recorded payments count towards revenue.">
+      <Link href="/crm/sales-invoices" className="crm-button">Invoices & payments</Link>
+    </Heading>
+    <Feedback {...{error,busy,load}} empty={false}/>
+    {!error&&!busy&&<>
+      <section className="crm-panel">
+        <div className="commerce-sales-total"><h2>Customer requests</h2><button className="crm-button secondary" onClick={load}>Refresh</button></div>
+        <div className="crm-table-scroll"><table className="crm-table">
+          <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Status</th><th>Processed by</th><th>Details</th></tr></thead>
+          <tbody>{rows.map(r=><Fragment key={r.reference}>
+            <tr><td>{new Date(r.createdAt).toLocaleDateString("en-GB")}</td><td>{r.customer}</td><td>{r.product}</td><td>{r.status}</td><td>{r.processor}</td>
+              <td><button className="crm-button secondary" aria-expanded={expanded===r.reference} onClick={()=>setExpanded(expanded===r.reference?"":r.reference)}>{expanded===r.reference?"Hide details":"View details"}</button></td></tr>
+            {expanded===r.reference&&<tr><td colSpan={6}><strong>{r.reference}</strong> · {r.phone}<br/>{r.details}</td></tr>}
+          </Fragment>)}</tbody>
+        </table></div>
+        {!rows.length&&<p className="commerce-footnote">No customer requests yet.</p>}
+        {(page>1||data.hasMore)&&<div className="commerce-sales-total">
+          <button className="crm-button secondary" disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button>
+          Page {page}<button className="crm-button secondary" disabled={!data.hasMore} onClick={()=>setPage(page+1)}>Next</button>
+        </div>}
+      </section>
+      <section className="crm-panel"><div className="commerce-sales-total"><span>Total recorded payments</span><strong>{formatTZS(data.totalRecorded||0)}</strong></div>
+        <div className="crm-table-scroll"><table className="crm-table"><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Recorded by</th><th>Method</th><th>Reference</th><th>Amount</th></tr></thead>
+          <tbody>{(data.payments||[]).map((p:any)=><tr key={p.id}><td>{new Date(p.createdAt).toLocaleDateString("en-GB")}</td><td>{p.invoice.number}</td><td>{p.invoice.customerName}</td><td>{p.processor}</td><td>{p.method}</td><td>{p.reference}</td><td>{formatTZS(Number(p.amount))}</td></tr>)}</tbody>
+        </table></div><p className="commerce-footnote">Latest 200 payments shown; total includes all payments in your access scope.</p>
+      </section>
+    </>}
+  </div>
+}
+function MerchantTemplate(){
+  const [busy,setBusy]=useState(false), [status,setStatus]=useState("")
+  return <form className="crm-panel crm-form merchant-template" onSubmit={async e=>{
+    e.preventDefault()
+    const form=e.currentTarget
+    if(!confirm("Publish this blank form on the public website? Never upload a completed customer form here."))return
+    setBusy(true);setStatus("")
+    try{await request("/api/crm/lipa/form","POST",new FormData(form));form.reset();setStatus("The new blank PDF is live.")}
+    catch(e){setStatus(e instanceof Error?e.message:"Upload failed.")}
+    finally{setBusy(false)}
+  }}>
+    <h2>LIPA COMPANY MERCHANT FORM</h2>
+    <a href="/api/lipa/form" download style={{textDecoration:"underline"}}>Download current blank form</a>
+    <label>Public blank form (PDF, up to 5 MB)<input name="form" type="file" accept="application/pdf" required/></label>
+    <button className="crm-button" disabled={busy}>{busy?"Publishing…":"Publish replacement PDF"}</button>
+    {status&&<p role="status">{status}</p>}
+  </form>
 }
 export function LipaAdmin(){
   const {data,busy,error,load}=useRecords("/api/crm/lipa"),[actionError,setError]=useState(""),[saving,setSaving]=useState(false)
-  return <div className="crm-page"><Heading title="Lipa applications" description="Administrator-only documents and bank details. Download only for authorized registration work."><button className="crm-button secondary" disabled={busy} onClick={load}><RefreshCw size={15}/>Refresh</button></Heading>{actionError&&<p className="crm-error" role="alert">{actionError}</p>}<section className="crm-panel"><Feedback {...{error,busy,load}} empty={!data.applications?.length}/>{!error&&!busy&&(data.applications||[]).map((a:any)=><details key={a.id} className="commerce-order"><summary><strong>{a.businessName}</strong><span>{a.businessType}</span><span>{a.phone}</span><b className="commerce-status">{a.status}</b></summary><div className="commerce-order-details"><p>Reference: {a.id}</p><dl className="application-detail-grid">{Object.entries(a.details).filter(([k])=>!["businessType","consent"].includes(k)).map(([key,value])=><div key={key}><dt>{key.replace(/([A-Z])/g," $1")}</dt><dd>{typeof value==="boolean"?(value?"Yes":"No"):String(value||"")}</dd></div>)}</dl><h3>Private documents</h3><ul>{a.documents.map((d:any)=><li key={d.id}><a href={`/api/crm/documents/${d.id}`}>{d.documentType}: {d.originalName}  Download ({Math.ceil(d.bytes/1024)} KB)</a></li>)}</ul><form className="crm-form" onSubmit={async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));setSaving(true);setError("");try{await request("/api/crm/lipa","PATCH",{id:a.id,status:f.status,reviewNote:f.reviewNote});await load()}catch(e){setError(e instanceof Error?e.message:"Review update failed")}finally{setSaving(false)}}}><div className="crm-form-grid"><label>Review status<select name="status" defaultValue={a.status}>{["NEW","REVIEWING","MISSING_DOCUMENTS","APPROVED","REJECTED"].map(s=><option key={s}>{s}</option>)}</select></label><label>Private review note<textarea name="reviewNote" defaultValue={a.reviewNote} maxLength={3000}/></label></div><button className="crm-button" disabled={saving}>Save review</button></form></div></details>)}</section></div>
+  return <div className="crm-page"><Heading title="Lipa applications" description="Administrator-only documents and bank details. Download only for authorized registration work."><button className="crm-button secondary" disabled={busy} onClick={load}><RefreshCw size={15}/>Refresh</button></Heading><MerchantTemplate/>{actionError&&<p className="crm-error" role="alert">{actionError}</p>}<section className="crm-panel"><Feedback {...{error,busy,load}} empty={!data.applications?.length}/>{!error&&!busy&&(data.applications||[]).map((a:any)=><details key={a.id} className="commerce-order"><summary><strong>{a.businessName}</strong><span>{a.businessType}</span><span>{a.phone}</span><b className="commerce-status">{a.status}</b></summary><div className="commerce-order-details"><p>Reference: {a.id}</p><dl className="application-detail-grid">{Object.entries(a.details).filter(([k])=>!["businessType","consent"].includes(k)).map(([key,value])=><div key={key}><dt>{key.replace(/([A-Z])/g," $1")}</dt><dd>{typeof value==="boolean"?(value?"Yes":"No"):String(value||"")}</dd></div>)}</dl><h3>Private documents</h3><ul>{a.documents.map((d:any)=><li key={d.id}><a href={`/api/crm/documents/${d.id}`}>{d.documentType==="webform"?"LIPA COMPANY MERCHANT FORM":d.documentType}: {d.originalName}  Download ({Math.ceil(d.bytes/1024)} KB)</a></li>)}</ul><form className="crm-form" onSubmit={async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));setSaving(true);setError("");try{await request("/api/crm/lipa","PATCH",{id:a.id,status:f.status,reviewNote:f.reviewNote});await load()}catch(e){setError(e instanceof Error?e.message:"Review update failed")}finally{setSaving(false)}}}><div className="crm-form-grid"><label>Review status<select name="status" defaultValue={a.status}>{["NEW","REVIEWING","MISSING_DOCUMENTS","APPROVED","REJECTED"].map(s=><option key={s}>{s}</option>)}</select></label><label>Private review note<textarea name="reviewNote" defaultValue={a.reviewNote} maxLength={3000}/></label></div><button className="crm-button" disabled={saving}>Save review</button></form></div></details>)}</section></div>
 }

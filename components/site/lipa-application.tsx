@@ -1,12 +1,14 @@
 "use client"
 import { useState } from "react"
 import { ArrowUpRight, Building2, Church, UserRound, CheckCircle2, Upload } from "lucide-react"
-import { lipaRequirements, validateLipa } from "@/lib/commerce/contracts"
+import { lipaRequirements, requiredDocuments, validateLipa } from "@/lib/commerce/contracts"
 import { getShopWhatsApp } from "@/lib/constants"
 import { useLang } from "@/lib/i18n"
 type BusinessType = keyof typeof lipaRequirements
 export default function LipaApplicationForm() {
   const [type,setType] = useState<BusinessType>("PERSONAL")
+  const [institution,setInstitution] = useState("")
+  const [filename,setFilename] = useState("")
   const [busy,setBusy] = useState(false), [error,setError] = useState(""), [reference,setReference] = useState("")
   const sw = useLang() === "sw"
   const docLabel = (key: string, fallback: string) => {
@@ -18,8 +20,6 @@ export default function LipaApplicationForm() {
       nida: type === "COMPANY" ? "NIDA za mwakilishi na wanahisa wenye 5% na zaidi" : "NIDA za mwakilishi / wakurugenzi / viongozi wa kanisa",
       introduction: "Barua ya utambulisho yenye muhuri",
       memorandum: "Hati ya kumbukumbu kamili (MOU)",
-      webform: "Fomu ya wavuti ya mteja iliyojazwa",
-      spoc: "Fomu ya SPOC (hiari)",
       constitution: "Katiba",
       businessPhoto: "Picha ya mbele ya biashara",
     }
@@ -33,7 +33,7 @@ export default function LipaApplicationForm() {
         ["COMPANY", sw ? "Kampuni iliyosajiliwa" : "Registered company", Building2],
         ["INSTITUTION", sw ? "NGO / kanisa / taasisi" : "NGO / church / institute", Church],
       ] as const).map(([value, label, Icon]) => (
-        <button type="button" key={value} aria-pressed={type === value} disabled={busy} onClick={() => { setType(value); setError("") }}>
+        <button type="button" key={value} aria-pressed={type === value} disabled={busy} onClick={() => { if(type!==value){setFilename("");setInstitution("")} setType(value); setError("") }}>
           <Icon size={23} /><span>{label}</span><span className="type-radio" aria-hidden="true" />
         </button>
       ))}
@@ -44,6 +44,7 @@ export default function LipaApplicationForm() {
       const form=e.currentTarget, body=new FormData(form)
       form.querySelectorAll('[aria-invalid="true"]').forEach(field=>{field.removeAttribute("aria-invalid");field.removeAttribute("aria-describedby")})
       const data: Record<string,unknown>={businessType:type}
+      if(type==="INSTITUTION") data.institutionType=institution
       for(const key of ["businessName","representative","businessActivity","phone","otherContacts","location","tillPhone","bankName","bankBranch","accountName","accountNumber"]) data[key]=String(body.get(key)||"")
       for(const key of ["agentRegistration","noMpesa","consent"]) data[key]=body.get(key)==="on"
       const valid=validateLipa(data)
@@ -69,7 +70,27 @@ export default function LipaApplicationForm() {
         {type==="PERSONAL"&&<label className="application-checkbox"><input type="checkbox" name="noMpesa" required/>{sw ? "Nathibitisha kuwa hakuna akaunti ya M-Pesa iliyofunguliwa kwenye namba hii ya Lipa. Usiwashe M-Pesa. (Asifungue M-Pesa.)" : "I confirm that no M-Pesa account has been opened on this Lipa number. Do not activate M-Pesa. (Asifungue M-Pesa.)"}</label>}
       </fieldset>
       {type==="COMPANY"&&<fieldset disabled={busy}><legend><span>03</span> {sw ? "Taarifa za benki za kampuni" : "Company bank information"}</legend><div className="application-fields">{([["bankName",sw ? "Jina la benki" : "Bank name"],["bankBranch",sw ? "Tawi" : "Branch"],["accountName",sw ? "Jina la akaunti" : "Account name"],["accountNumber",sw ? "Namba ya akaunti" : "Account number"]] as const).map(([name,label])=><label key={name}>{label}<input name={name} required maxLength={name==="accountNumber"?80:120}/></label>)}</div></fieldset>}
-      <fieldset disabled={busy}><legend><span>{type==="COMPANY"?"04":"03"}</span> {sw ? "Nyaraka zinazohitajika" : "Required documents"}</legend><p>{sw ? "PDF, JPEG au PNG, hadi MB 5 kwa kila faili na MB 49 kwa jumla. Jumuisha VITambulisho vya wawakilishi wote husika ambapo faili nyingi zinaruhusiwa." : "PDF, JPEG or PNG, up to 5 MB per file and 49 MB total. Include every relevant representative’s ID where multiple files are allowed."}</p><div className="document-upload-grid">{lipaRequirements[type].map(doc=><label className="document-upload" key={doc.key}><Upload size={20}/><strong>{docLabel(doc.key, doc.label)}</strong><span>{doc.required?(sw ? "Inahitajika" : "Required"):(sw ? "Hiari" : "Optional")}{doc.multiple?(sw ? " · Faili nyingi zinaruhusiwa" : " · Multiple files allowed"):""}</span><input name={doc.key} type="file" accept={doc.key==="businessPhoto"?"image/jpeg,image/png":".pdf,image/jpeg,image/png"} required={doc.required} multiple={doc.multiple}/></label>)}</div></fieldset>
+      <fieldset disabled={busy}><legend><span>{type==="COMPANY"?"04":"03"}</span> {sw ? "Nyaraka zinazohitajika" : "Required documents"}</legend><p>{sw ? "PDF, JPEG au PNG, hadi MB 5 kwa kila faili na MB 49 kwa jumla. Jumuisha VITambulisho vya wawakilishi wote husika ambapo faili nyingi zinaruhusiwa." : "PDF, JPEG or PNG, up to 5 MB per file and 49 MB total. Include every relevant representative’s ID where multiple files are allowed."}</p>{type==="COMPANY"&&<p className="application-guidance">
+          <strong>LIPA COMPANY MERCHANT FORM</strong><br/>
+          {sw?"Pakua fomu, ijaze, kisha pakia nakala iliyojazwa (inahitajika).":"Download the PDF, fill it in and upload your completed copy (required)."}
+          <span className="merchant-actions">
+            <a className="site-button" href="/api/lipa/form" download>{sw?"Pakua fomu":"Download form"}</a>
+            <label className="site-button"><Upload size={17}/>{sw?"Pakia fomu":"Upload form"}
+              <input name="webform" type="file" required accept=".pdf,image/jpeg,image/png" onChange={e=>setFilename(e.target.files?.[0]?.name||"")}/>
+            </label>
+          </span>
+          <span role="status">{filename}</span>
+        </p>}
+        {type==="INSTITUTION"&&<div className="application-fields">
+          <label>{sw?"Aina ya taasisi":"Organisation type"}
+            <select required name="institutionType" value={institution} onChange={e=>setInstitution(e.target.value)}>
+              <option value="">{sw?"Chagua aina":"Select type"}</option>
+              <option value="NGO">NGO</option><option value="CHURCH">{sw?"Kanisa":"Church"}</option><option value="INSTITUTE">{sw?"Taasisi":"Institute"}</option>
+            </select>
+          </label>
+          <p className="application-guidance">{sw?"Katiba ni ya hiari kwa makanisa pekee. Ni lazima kwa NGO na taasisi.":"Constitution (Katiba) is optional for churches only. NGOs and institutes must upload it."}</p>
+        </div>}
+        <div className="document-upload-grid">{requiredDocuments(type,institution).filter(doc=>doc.key!=="webform").map(doc=><label className="document-upload" key={doc.key}><Upload size={20}/><strong>{docLabel(doc.key, doc.label)}</strong><span>{doc.required?(sw ? "Inahitajika" : "Required"):(sw ? "Hiari" : "Optional")}{doc.multiple?(sw ? " · Faili nyingi zinaruhusiwa" : " · Multiple files allowed"):""}</span><input name={doc.key} type="file" accept={doc.key==="businessPhoto"?"image/jpeg,image/png":".pdf,image/jpeg,image/png"} required={doc.required} multiple={doc.multiple}/></label>)}</div></fieldset>
       <label className="application-checkbox consent-checkbox"><input type="checkbox" name="consent" required disabled={busy}/><span>{sw ? <>Nakubali timu iliyoidhinishwa ya MEMA kuchakata nyaraka hizi na kuzishiriki na Vodacom inapohitajika kwa usajili wangu wa Lipa. <a href="/privacy">Ilani ya faragha</a></> : <>I consent to MEMA’s authorized team processing these documents and sharing them with Vodacom where necessary for my Lipa registration. <a href="/privacy">Privacy notice</a></>}</span></label>
       {error&&<p id="lipa-application-error" className="form-error" role="alert">{error}</p>}
       <div className="application-submit"><p>{sw ? "Usajili unabaki chini ya uhakiki na idhini. Faili si media za umma za tovuti." : "Registration remains subject to verification and approval. Files are not public website media."}</p><button className="site-button" disabled={busy}>{busy?(sw ? "Inapakia ombi…" : "Uploading application…"):(sw ? "Wasilisha ombi la Lipa" : "Submit Lipa application")}<ArrowUpRight size={18}/></button></div>

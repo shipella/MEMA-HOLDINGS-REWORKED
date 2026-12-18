@@ -44,7 +44,7 @@ const nextConfig = {
                 ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
                 : "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "img-src 'self' data: blob: https://hebbkx1anhila5yf.public.blob.vercel-storage.com",
+              "img-src 'self' data: blob: https://hebbkx1anhila5yf.public.blob.vercel-storage.com https://tile.openstreetmap.org",
               "font-src 'self' data: https://vodacom.co.tz https://fonts.gstatic.com",
               `connect-src 'self' https://fonts.googleapis.com https://vodacom.co.tz${process.env.NODE_ENV === 'development' ? ' ws: wss:' : ''}`,
               "media-src 'self'",

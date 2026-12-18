@@ -35,7 +35,7 @@ export default function StaffAccounts() {
   }
   useEffect(() => { void load().catch(() => setError("Could not load staff accounts. Reload the page to retry.")) }, [])
 
-  async function submit(method: "POST" | "PATCH", body: object, action: "create" | "edit" | "resend") {
+  async function submit(method: "POST" | "PATCH" | "DELETE", body: object, action: "create" | "edit" | "resend" | "delete") {
     setBusy(true); setError(""); setMessage("")
     try {
       const response = await fetch("/api/crm/staff", {
@@ -43,7 +43,10 @@ export default function StaffAccounts() {
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Could not save the staff account.")
-      if (action === "edit") {
+      if (action === "delete") {
+        setEditing(undefined)
+        setMessage("Account and personal activity permanently deleted.")
+      } else if (action === "edit") {
         setEditing(undefined)
         setMessage("Account access saved. Existing sessions for that account were revoked.")
       } else if (data.sent) {
@@ -116,6 +119,10 @@ export default function StaffAccounts() {
               setEditing(user); setActive(user.active)
               requestAnimationFrame(() => document.querySelector<HTMLSelectElement>("#staff-access-editor select")?.focus())
             }}>Edit access</button>
+            <button className="crm-button secondary" style={{color:"#ae1723"}} disabled={busy} onClick={()=>{
+              if(confirm(`Permanently delete ${user.name} (${user.email}) and their sessions, visits, photos, GPS, attendance, targets and commissions? Shared customer records will remain. This cannot be undone.`))
+                void submit("DELETE",{id:user.id,email:user.email},"delete")
+            }}>Delete</button>
             {user.active && user.invited && <button type="button" disabled={busy} className="crm-button secondary"
               onClick={() => void submit("PATCH", { id: user.id, action: "resend" }, "resend")}>Resend setup email</button>}
           </div>}</td>

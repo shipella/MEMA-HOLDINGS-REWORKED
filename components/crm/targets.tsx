@@ -48,7 +48,7 @@ export default function Targets() {
 
   return <div className="crm-page">
     <div className="crm-page-heading"><div>
-      <h1>Sales targets</h1><p>Set monthly unit goals for packages, routers and SME sales.</p>
+      <h1>Sales targets</h1><p>Set monthly unit goals for packages, routers, SME sales and Lipa Kwa Simu.</p>
     </div>{data && <a href="/api/crm/targets?format=xlsx" className="crm-button secondary"><Download size={16} />Download Excel</a>}</div>
     {error && <p role="alert" className="crm-error">{error}</p>}
     {message && <p role="status" className="crm-success">{message}</p>}
@@ -62,6 +62,7 @@ export default function Targets() {
         </select></label>
         <label>Sales category<select value={category} onChange={e => setCategory(e.target.value)}>
           <option value="PACKAGES">Packages</option><option value="ROUTERS">Routers</option><option value="SME">SME</option>
+          <option value="LIPA">Lipa Kwa Simu</option>
         </select></label>
         <label>Month<input type="month" value={month} onChange={e => setMonth(e.target.value)} min="2020-01" max="2100-12" required /></label>
         <label>Target (units to sell)<input type="number" value={amount} onChange={e => setAmount(e.target.value)} min={1} max={1000000} step={1} required /></label>

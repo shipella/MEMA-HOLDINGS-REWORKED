@@ -2,17 +2,18 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { LayoutDashboard, Target, Users, CreditCard, FileText, BarChart3, BookOpen, LifeBuoy, Briefcase, TrendingUp, Settings, LogOut, ArrowUpRight, PanelLeft, Bell, Package, ChevronRight, X, Sprout } from "lucide-react"
+import { LayoutDashboard, Target, Users, CreditCard, FileText, BarChart3, BookOpen, LifeBuoy, Briefcase, TrendingUp, Settings, LogOut, ArrowUpRight, PanelLeft, Bell, Package, ChevronRight, X, Sprout, MapPin, Wallet, Navigation } from "lucide-react"
 import { isAdmin, moduleForPath, type CrmModule } from "@/lib/crm/access"
 
 const sections = [
   { label: "Workspace", items: [["Overview", "/crm", LayoutDashboard], ["Opportunities", "/crm/opportunities", Target], ["Leads & customers", "/crm/leads", Users]] },
-  { label: "Commerce", items: [["Catalogue", "/crm/catalogue", BookOpen], ["Orders", "/crm/orders", Briefcase], ["Sales", "/crm/sales", CreditCard], ["Commercial invoices", "/crm/sales-invoices", FileText], ["Lipa applications", "/crm/lipa", Users]] },
+  { label: "Commerce", items: [["Catalogue", "/crm/catalogue", BookOpen], ["Orders", "/crm/orders", Briefcase], ["Sales", "/crm/sales", CreditCard], ["Commercial invoices", "/crm/sales-invoices", FileText], ["Lipa applications", "/crm/lipa", Users], ["Lipa TANQR", "/crm/lipa/tanqr", FileText]] },
   { label: "Business", items: [["Credit ledger", "/crm/credit", CreditCard], ["Survey invoices", "/crm/invoice", FileText], ["V-Accounts", "/crm/accounts", Briefcase], ["M-Kulima enquiries", "/crm/mkulima", Sprout], ["Targets", "/crm/targets", TrendingUp], ["Reports", "/crm/reports", BarChart3]] },
+  { label: "Field force", items: [["RTM field force", "/crm/rtm", MapPin], ["Live agent map", "/crm/rtm/map", Navigation], ["Commissions", "/crm/commissions", Wallet]] },
   { label: "Resources", items: [["Support cases", "/crm/cases", LifeBuoy], ["Knowledge base", "/crm/knowledge", BookOpen], ["Staff accounts", "/crm/staff", Users], ["Settings", "/crm/settings", Settings]] },
 ]
 
-type Notice = { title: string; detail: string; href: string }
+type Notice = { title: string; detail: string; href: string; ids?:string[] }
 type User = { id: number; email: string; name?: string; role?: string; photoUrl?: string | null; modules?: CrmModule[] }
 
 function Avatar({ user, initials, large = false }: { user: User; initials: string; large?: boolean }) {
@@ -61,26 +62,32 @@ export default function CrmNav({ user, preview = false }: { user: User; preview?
       setNotices([{ title: "Design preview", detail: "Live notifications appear here after staff sign-in.", href: "/crm/login" }])
       return
     }
-    let live = true
-    ;(async () => {
+    let version = 0
+    const refresh = async () => {
+      const current = ++version
       const items: Notice[] = []
       try {
-        const [orders, lipa, catalogue] = await Promise.all([
-          fetch("/api/crm/orders", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch("/api/crm/lipa", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch("/api/crm/catalogue", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-        ])
-        const pending = (orders?.orders || []).filter((o: { status: string }) => o.status === "PENDING").length
-        if (pending) items.push({ title: `${pending} pending order${pending === 1 ? "" : "s"}`, detail: "Confirm to reserve stock and contact the customer.", href: "/crm/orders" })
-        const fresh = (lipa?.applications || []).filter((a: { status: string }) => a.status === "NEW").length
-        if (fresh) items.push({ title: `${fresh} new Lipa application${fresh === 1 ? "" : "s"}`, detail: "Documents are waiting for review.", href: "/crm/lipa" })
-        const low = (catalogue?.products || []).filter((p: { stock: number | null; inStock: boolean }) => p.inStock && p.stock !== null && p.stock <= 5).length
-        if (low) items.push({ title: `${low} catalog${low === 1 ? "y item" : "y items"} low on stock`, detail: "Check quantities in the catalogue.", href: "/crm/catalogue" })
+        const res=await fetch("/api/crm/notifications",{cache:"no-store"})
+        if(!res.ok)return
+        const records:Record<string,string[]>=await res.json()
+        function add(group:string,singular:string,plural:string,detail:string){
+          const href=`/crm/${group}`,ids=records[group]
+          let seen=new Set<string>()
+          try{seen=new Set(JSON.parse(localStorage.getItem(`reviewed:${user.id}:${href}`)||"[]"))}catch{}
+          const count=ids.filter(id=>!seen.has(id)).length
+          if(count)items.push({href,ids,detail,title:`${count} ${count===1?singular:plural}`})
+        }
+        add("orders","pending order","pending orders","Confirm stock and contact the customer.")
+        add("lipa","new Lipa application","new Lipa applications","Documents are waiting for review.")
+        add("catalogue","catalogue item low on stock","catalogue items low on stock","Check quantities in the catalogue.")
+        if(version===current)setNotices(items)
       } catch { /* notifications are best-effort; the workspace itself reports errors */ }
-      if (live) setNotices(items)
-    })()
-    return () => { live = false }
-  }, [preview])
+    }
+    void refresh()
+    const events=["crm:refresh-notices","focus","storage"]
+    events.forEach(event=>window.addEventListener(event,refresh))
+    return () => { version++;events.forEach(event=>window.removeEventListener(event,refresh)) }
+  }, [preview,path,user.id,menu==="bell"])
 
   const active = sections.flatMap(s => s.items).find(i => i[1] === path)?.[0] || "Overview"
   const allowed = (href: string) => {
@@ -109,7 +116,11 @@ export default function CrmNav({ user, preview = false }: { user: User; preview?
           </button>
           {menu === "bell" && <div className="crm-menu-pop" role="menu" aria-label="Notifications">
             <div className="crm-pop-head"><strong>Notifications</strong><span>{notices.length ? `${notices.length} new` : "All caught up"}</span></div>
-            {notices.length ? notices.map((n, i) => <Link key={i} href={n.href} className="crm-notice-item" role="menuitem">
+            {notices.length ? notices.map(n => <Link key={n.href} href={n.href} className="crm-notice-item" role="menuitem" onClick={()=>{
+              if(n.ids)try{localStorage.setItem(`reviewed:${user.id}:${n.href}`,JSON.stringify(n.ids))}catch{}
+              setNotices(items=>items.filter(item=>item.href!==n.href))
+              setMenu(null)
+            }}>
               <span className="crm-notice-icon"><Package size={16} /></span>
               <span><strong>{n.title}</strong><small>{n.detail}</small></span>
             </Link>) : <p className="crm-pop-empty">No new orders, applications or low-stock alerts.</p>}

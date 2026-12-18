@@ -13,6 +13,7 @@ model User {
   email     String    @unique
   password  String
   name      String
+  phone     String?   @db.VarChar(40)
   photoUrl  String?   @map("photo_url")
   active    Boolean   @default(true)
   access    Json?
@@ -33,6 +34,15 @@ model User {
   targets        Target[]
   orders         Order[]
   crmMfa         CrmMfa?
+  assignedOutlets Outlet[]        @relation("OutletAssignee")
+  supervisedTerritories Territory[] @relation("TerritorySupervisor")
+  attendanceDays AttendanceDay[]
+  visits         Visit[]
+  visitPhotos    VisitPhoto[] @relation("VisitPhotoOwner")
+  gpsPings       GpsPing[]
+  commissions    CommissionLedger[]
+  lipaImports    LipaImportBatch[] @relation("LipaImporter")
+  mobileSessions MobileSession[]
 
   @@map("users")
 }
@@ -69,6 +79,23 @@ model Role {
   @@map("roles")
 }
 
+/// Applications never grant staff access until reviewed by a CRM administrator.
+model AgentApplication {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(254)
+  name         String   @db.VarChar(120)
+  phone        String   @db.VarChar(40)
+  passwordHash String   @map("password_hash")
+  provider     String   @default("PASSWORD") @db.VarChar(20)
+  googleSub    String?  @unique @map("google_sub") @db.VarChar(255)
+  status       String   @default("PENDING") @db.VarChar(20)
+  reviewedById Int?     @map("reviewed_by_id")
+  reviewedAt   DateTime? @map("reviewed_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("agent_applications")
+}
+
 model Opportunity {
   id           Int        @id @default(autoincrement())
   name         String
@@ -95,6 +122,7 @@ model Opportunity {
 }
 
 model Lead {
+  processedBy       Int?     @map("processed_by")
   id                Int      @id @default(autoincrement())
   name              String
   phone             String
@@ -220,6 +248,15 @@ enum TargetCategory {
   PACKAGES
   ROUTERS
   SME
+  LIPA
+}
+
+model TanqrMerchant {
+  number    String   @id @db.Char(9)
+  name      String   @db.VarChar(99)
+  createdAt DateTime @default(now())
+
+  @@map("tanqr_merchants")
 }
 
 model KnowledgeBase {
@@ -274,6 +311,7 @@ model CartItem {
 }
 
 model Order {
+  processedBy     Int?        @map("processed_by")
   id              Int         @id @default(autoincrement())
   orderNumber     String      @unique @map("order_number")
   customerName    String      @map("customer_name")
@@ -477,4 +515,230 @@ enum OrderStatus {
   PROCESSING
   COMPLETED
   CANCELLED
+}
+
+// ── RTM field force (Flutter agent app + CRM extension) ─────────────────────
+
+model Territory {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique @db.VarChar(120)
+  region       String?   @db.VarChar(120)
+  supervisor   User?     @relation("TerritorySupervisor", fields: [supervisorId], references: [id])
+  supervisorId Int?      @map("supervisor_id")
+  outlets      Outlet[]
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("territories")
+}
+
+model Outlet {
+  id            Int        @id @default(autoincrement())
+  name          String     @db.VarChar(200)
+  type          String     @default("SHOP") @db.VarChar(40)
+  phone         String?    @db.VarChar(40)
+  region        String?    @db.VarChar(120)
+  city          String?    @db.VarChar(120)
+  address       String?    @db.VarChar(500)
+  lat           Float?
+  lng           Float?
+  merchantCode  String?    @unique @map("merchant_code") @db.VarChar(40)
+  tillNumber    String?    @map("till_number") @db.VarChar(40)
+  assignedUser  User?      @relation("OutletAssignee", fields: [assignedUserId], references: [id])
+  assignedUserId Int?      @map("assigned_user_id")
+  territory     Territory? @relation(fields: [territoryId], references: [id])
+  territoryId   Int?       @map("territory_id")
+  status        String     @default("ACTIVE") @db.VarChar(20)
+  source        String     @default("MANUAL") @db.VarChar(20)
+  visits        Visit[]
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  @@index([assignedUserId, status])
+  @@map("outlets")
+}
+
+model AttendanceDay {
+  id            Int       @id @default(autoincrement())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        Int       @map("user_id")
+  date          DateTime  @db.Date
+  checkInAt     DateTime? @map("check_in_at")
+  checkInLat    Float?    @map("check_in_lat")
+  checkInLng    Float?    @map("check_in_lng")
+  checkOutAt    DateTime? @map("check_out_at")
+  checkOutLat   Float?    @map("check_out_lat")
+  checkOutLng   Float?    @map("check_out_lng")
+  selfieTaken   Boolean   @default(false) @map("selfie_taken")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([userId, date])
+  @@index([date])
+  @@map("attendance_days")
+}
+
+model Visit {
+  id          Int       @id @default(autoincrement())
+  syncId      String    @unique @map("sync_id") @db.VarChar(64)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int       @map("user_id")
+  outlet      Outlet?   @relation(fields: [outletId], references: [id])
+  outletId    Int?      @map("outlet_id")
+  productLine String    @default("GENERAL") @map("product_line") @db.VarChar(20)
+  outcome     String    @db.VarChar(60)
+  checkInAt   DateTime  @map("check_in_at")
+  checkOutAt  DateTime? @map("check_out_at")
+  lat         Float?
+  lng         Float?
+  packageRef  String?   @map("package_ref") @db.VarChar(100)
+  packageName String?   @map("package_name") @db.VarChar(200)
+  saleAmount  Decimal?  @map("sale_amount") @db.Decimal(18, 2)
+  notes       String?   @db.Text
+  commissions CommissionLedger[]
+  photos      VisitPhoto[]
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId, checkInAt])
+  @@map("visits")
+}
+
+/// Photos captured by an agent during a customer visit/onboarding, uploaded
+/// from the RTM app after the visit syncs. `syncId` stores the client-made
+/// photo key (`<visitSyncId>-<index>`) so retries are idempotent.
+model VisitPhoto {
+  id          Int      @id @default(autoincrement())
+  syncId      String   @unique @map("sync_id") @db.VarChar(100)
+  visit       Visit?   @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  visitId     Int?     @map("visit_id")
+  user        User     @relation("VisitPhotoOwner", fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int      @map("user_id")
+  content     Bytes    @db.MediumBlob
+  contentType String   @map("content_type") @db.VarChar(60)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([visitId])
+  @@map("visit_photos")
+}
+
+model GpsPing {
+  id          Int      @id @default(autoincrement())
+  syncId      String   @unique @map("sync_id") @db.VarChar(64)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int      @map("user_id")
+  lat         Float
+  lng         Float
+  accuracy    Float?
+  capturedAt  DateTime @map("captured_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([userId, capturedAt])
+  @@map("gps_pings")
+}
+
+model CommissionConfig {
+  key       String   @id @db.VarChar(80)
+  value     Json
+  label     String?  @db.VarChar(200)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("commission_configs")
+}
+
+model CommissionLedger {
+  id             Int       @id @default(autoincrement())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         Int       @map("user_id")
+  line           String    @db.VarChar(20)
+  type           String    @db.VarChar(40)
+  amount         Decimal   @db.Decimal(18, 2)
+  baseAmount     Decimal?  @map("base_amount") @db.Decimal(18, 2)
+  periodMonth    Int       @map("period_month")
+  periodYear     Int       @map("period_year")
+  status         String    @default("ESTIMATED") @db.VarChar(20)
+  referenceType  String?   @map("reference_type") @db.VarChar(40)
+  referenceId    String?   @map("reference_id") @db.VarChar(100)
+  idempotencyKey String    @unique @map("idempotency_key") @db.VarChar(160)
+  note           String?   @db.Text
+  visit          Visit?    @relation(fields: [visitId], references: [id])
+  visitId        Int?      @map("visit_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId, periodYear, periodMonth])
+  @@map("commission_ledgers")
+}
+
+model LipaImportBatch {
+  id            Int      @id @default(autoincrement())
+  month         Int
+  year          Int
+  periodType    String   @default("WEEKLY") @map("period_type") @db.VarChar(20)
+  weekStart     DateTime? @map("week_start") @db.Date
+  weekEnd       DateTime? @map("week_end") @db.Date
+  fileName      String   @map("file_name") @db.VarChar(200)
+  totalRows     Int      @default(0) @map("total_rows")
+  qualifiedRows Int      @default(0) @map("qualified_rows")
+  hvcRows       Int      @default(0) @map("hvc_rows")
+  agentCount    Int      @default(0) @map("agent_count")
+  status        String   @default("IMPORTED") @db.VarChar(20)
+  importedBy    User?    @relation("LipaImporter", fields: [importedById], references: [id])
+  importedById  Int?     @map("imported_by_id")
+  merchants     LipaQualifiedMerchant[]
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([year, month])
+  @@map("lipa_import_batches")
+}
+
+/// One row per merchant counted as qualified (or HVC) for a month.
+/// Deduplicates weekly imports: the same merchant in several weekly files
+/// is paid once per month (TSh 15,000 per qualified account).
+model LipaQualifiedMerchant {
+  id            Int      @id @default(autoincrement())
+  batch         LipaImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  batchId       Int      @map("batch_id")
+  userId        Int?     @map("user_id")
+  agentName     String   @map("agent_name") @db.VarChar(200)
+  merchantCode  String   @map("merchant_code") @db.VarChar(40)
+  valueAmount   Decimal? @map("value_amount") @db.Decimal(18, 2)
+  volume        Int?
+  qualified     Boolean  @default(false)
+  isHvc         Boolean  @default(false) @map("is_hvc")
+  periodMonth   Int      @map("period_month")
+  periodYear    Int      @map("period_year")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([merchantCode, periodYear, periodMonth])
+  @@index([userId, periodYear, periodMonth])
+  @@index([periodYear, periodMonth])
+  @@map("lipa_qualified_merchants")
+}
+
+model AiSettings {
+  id              Int       @id @default(1)
+  geminiApiKeyEnc String?   @map("gemini_key_enc") @db.Text
+  placesApiKeyEnc String?   @map("places_key_enc") @db.Text
+  enabled         Boolean   @default(true)
+  updatedById     Int?      @map("updated_by_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("ai_settings")
+}
+
+model MobileSession {
+  id               String    @id @default(uuid()) @db.Char(36)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           Int       @map("user_id")
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  deviceName       String?   @map("device_name") @db.VarChar(120)
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  lastUsedAt       DateTime? @map("last_used_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, expiresAt])
+  @@map("mobile_sessions")
 }
